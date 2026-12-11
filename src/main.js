@@ -1,5 +1,5 @@
 import {Game} from './scoring.js'
-import {LevelGate, Controls} from './controls.js'
+import {BallRelease, Controls} from './controls.js'
 import {initPhysics, Lane, FULL_RACK, DT} from './physics.js'
 import {View} from './view.js'
 import {Audio} from './audio.js'
@@ -10,8 +10,8 @@ const audio = new Audio()
 const touch = navigator.maxTouchPoints > 0
 const fallbackTip = touch ? 'Drag up and hold to roll. Drag sideways to steer.' : 'Use arrow keys or drag to tilt'
 let game = new Game()
-let lane, view, gate
-let phase = 'idle', message = '', remaining, outcome
+let lane, view, release
+let phase = 'idle', remaining, outcome
 let lastTime, accumulator = 0
 let lastX = 0, lastZ = 0
 
@@ -68,13 +68,16 @@ function setBall() {
   view.dirty = true
   hud()
   diagram(lane.pins.map(pin => pin.id))
-  controls.sync()
-  gate = new LevelGate()
-  message = ''
+  release = new BallRelease()
   phase = 'waiting'
   accumulator = 0
   announce('')
-  controls.active = true
+  status('')
+  controls.active = false
+  controls.clear()
+  controls.sync()
+  $('release').hidden = false
+  tip(controls.usingMotion ? 'Tap the lane when you’re ready' : fallbackTip, controls.usingMotion)
   lastTime = performance.now()
 }
 async function start() {
@@ -91,27 +94,35 @@ async function start() {
 }
 $('start').onclick = start
 
-function waitForLevel(dt) {
-  const next = gate.update(dt,controls)
-  if (message === next) return
-  message = next
+function tapToRoll() {
+  if (phase !== 'waiting' || $('release').hidden || document.hidden || document.querySelector('dialog[open]')) return
+  release.tap($('countdown').checked)
+  $('release').hidden = true
+  lastTime = performance.now()
+  updateRelease(0)
+}
+$('playfield').onclick = tapToRoll
+$('release').onclick = tapToRoll
+
+function updateRelease(dt) {
+  const count = release.update(dt)
+  if (count === null) return
   const sensor = controls.usingMotion
-  if (next === 'level') {
-    announce('')
-    status(sensor ? 'Hold level' : 'Release to level')
-    tip(sensor ? 'Screen face up, bottom edge toward you' : 'Let go to start the countdown',sensor)
-  } else if (next === 'ready') {
-    phase = 'playing'
-    announce('')
-    audio.note(880,.26)
-    status(sensor ? 'Tilt to roll' : 'Ready to roll')
-    tip(sensor ? 'Lower the far edge to send the ball forward' : fallbackTip,sensor)
-  } else {
+  if (count > 0) {
+    if ($('announce').textContent === String(count)) return
     audio.note(493,.13)
-    announce(next,'count')
-    status(sensor ? 'Stay level' : 'Get ready')
-    tip(sensor ? 'Keep the bottom edge toward you' : fallbackTip,sensor)
+    announce(String(count),'count')
+    status('Get ready')
+    tip(sensor ? 'Tilt toward the pins to roll' : fallbackTip,sensor)
+    return
   }
+  phase = 'playing'
+  controls.sync()
+  controls.active = true
+  announce('')
+  audio.note(880,.26)
+  status(sensor ? 'Tilt to roll' : 'Ready to roll')
+  tip(sensor ? 'Lower the far edge to send the ball forward' : fallbackTip,sensor)
 }
 
 function resolveRoll() {
@@ -127,8 +138,7 @@ function resolveRoll() {
     lane.gutter ? 'Gutter!' : count + (count === 1 ? ' pin' : ' pins')
   announce(label,outcome.mark ? 'win' : '')
   status(game.finished ? 'Game over' : game.ball === 1 ? 'Frame complete' : 'Ball ' + game.ball + ' next')
-  tip(game.finished ? 'Final score · ' + game.score :
-    controls.usingMotion ? 'Return to level for the next ball' : 'Release for the next ball', controls.usingMotion && !game.finished)
+  tip(game.finished ? 'Final score · ' + game.score : 'Tap to roll when the next ball appears')
   if (outcome.mark) audio.celebrate()
   else audio.note(count ? 392 : 196,.24,.1,0,count ? 523 : 98)
   outcome.time = 0
@@ -149,7 +159,7 @@ function play(dt) {
   }
   if (lane.gutter && !inGutter) {
     status('In the gutter')
-    tip('The next ball starts from level')
+    tip('The next ball will wait for your tap')
     audio.note(150,.32,.21,0,56,'triangle')
   }
   if (lane.started) {
@@ -164,7 +174,7 @@ function frame(time) {
   lastTime = time
   if (!document.querySelector('dialog[open]') && !document.hidden) {
     controls.update(dt)
-    if (phase === 'waiting') waitForLevel(dt)
+    if (phase === 'waiting') updateRelease(dt)
     if (phase === 'playing') play(dt)
     if (phase === 'result') {
       outcome.time += dt
@@ -193,15 +203,11 @@ function pause() {
   controls.active = false
   controls.clear()
   audio.roll(0)
-  if (phase === 'waiting') {
-    gate = new LevelGate()
-    message = ''
-  }
 }
 function resume() {
   if (document.hidden || document.querySelector('dialog[open]')) return
   if (phase === 'waiting') controls.sync()
-  controls.active = phase === 'waiting' || phase === 'playing'
+  controls.active = phase === 'playing'
   lastTime = performance.now()
 }
 document.addEventListener('visibilitychange', () => document.hidden ? pause() : resume())

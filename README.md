@@ -6,12 +6,12 @@ A single-player 3D ten-pin game built for a phone or tablet held flat in portrai
 
 ## Playing
 
-1. Open the game in Safari, tap **Start game** and allow motion access. Keep the screen face up with the bottom edge toward you through the 3–2–1 countdown.
-2. Lower the far edge. Holding a tilt accelerates the ball. Leaning further increases that acceleration. Tilt a little left or right to steer, or tip back to slow down.
-3. Bring the device back to level for each new ball. If you tilt during the countdown, it restarts when the device is level again.
+1. Open the game in Safari, tap **Start game** and allow motion access. Hold the screen face up with the bottom edge toward you.
+2. Tap the lane or **Tap to roll** to release each ball. You can already be tilted when you tap. For a short delay, turn on the optional 3–2–1 countdown in **How to play**. Tilting never resets it.
+3. Lower the far edge. Holding a tilt accelerates the ball. Leaning further increases that acceleration. Tilt a little left or right to steer, or tip back to slow down.
 4. Tap or pull down **Score** for the score sheet. A strike awards the next two rolls as a bonus. A spare awards one. Totals stay blank until those rolls are known.
 
-With motion unavailable, wait for the countdown, then drag up and hold or use the arrow keys. Release to return to level. The score sheet and help panel pause the game.
+With motion unavailable, release the ball, then drag up and hold or use the arrow keys. The score sheet and help panel pause the game.
 
 ## Development
 

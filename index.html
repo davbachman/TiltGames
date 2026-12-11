@@ -52,8 +52,9 @@
     </div>
     <div id="console">
       <button class="primary" id="start" disabled><svg><use href="#play"/></svg><span>Loading</span></button>
+      <button class="primary" id="release" hidden><svg><use href="#play"/></svg>Tap to roll</button>
       <div id="status" aria-live="polite" hidden></div>
-      <div id="tip"><svg><use href="#phone"/></svg><span>Hold your device level to begin</span></div>
+      <div id="tip"><svg><use href="#phone"/></svg><span>Hold your device with the bottom edge toward you</span></div>
     </div>
   </main>
 
@@ -75,11 +76,12 @@
       <button class="round close" aria-label="Close help"><svg><use href="#close"/></svg></button>
     </div>
     <ol>
-      <li><strong>Get level</strong>Hold the screen face up, bottom edge toward you. Allow motion when prompted. Stay level through 3–2–1.</li>
+      <li><strong>Tap to release</strong>Allow motion access. Hold the screen face up with the bottom edge toward you. Tap the lane to release each ball at any tilt.</li>
       <li><strong>Tilt to roll</strong>Lower the far edge. A steeper tilt builds speed faster. Tip left or right to curve the ball. Keep clear of the gutters.</li>
-      <li><strong>Pick up the spare</strong>Return to level for the next ball. Pull down the score tab to see all ten frames. A strike (X) adds your next two rolls. A spare (/) adds the next one.</li>
+      <li><strong>Check your score</strong>Pull down the score tab to see all ten frames. A strike (X) adds your next two rolls. A spare (/) adds the next one.</li>
     </ol>
-    <p>No motion sensor? After the countdown, drag up and hold, or use the arrow keys. Release to level.</p>
+    <p>No motion sensor? Tap to roll, then drag up and hold or use the arrow keys.</p>
+    <label class="option"><input id="countdown" type="checkbox">3–2–1 countdown after each tap</label>
     <button class="primary close">Got it</button>
   </dialog>
 

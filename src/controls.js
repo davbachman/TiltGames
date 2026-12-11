@@ -7,22 +7,20 @@ export function gravity(beta, gamma, angle = 0) {
   const x = Math.sin(gamma * radians) * Math.cos(beta * radians)
   const z = Math.sin(beta * radians)
   const c = Math.cos(angle * radians), s = Math.sin(angle * radians)
-  return { x: x * c + z * s, z: z * c - x * s, faceUp: Math.cos(beta * radians) * Math.cos(gamma * radians) > 0 }
+  return { x: x * c + z * s, z: z * c - x * s }
 }
 
-export class LevelGate {
-  elapsed = 0
-  ready = false
-  update(dt, tilt) {
-    if (this.ready) return 'ready'
-    if (!tilt.faceUp || Math.hypot(tilt.x, tilt.z) > (this.elapsed ? 0.079 : 0.06)) {
-      this.elapsed = 0
-      return 'level'
-    }
-    this.elapsed += dt
-    if (this.elapsed < 3) return String(3 - Math.floor(this.elapsed))
-    this.ready = true
-    return 'ready'
+export class BallRelease {
+  remaining = null
+
+  tap(countdown = false) {
+    if (this.remaining === null) this.remaining = countdown ? 3 : 0
+  }
+
+  update(dt) {
+    if (this.remaining === null) return null
+    this.remaining = Math.max(0, this.remaining - dt)
+    return Math.ceil(this.remaining)
   }
 }
 
@@ -33,7 +31,6 @@ export class Controls {
   motion = false
   x = 0
   z = 0
-  faceUp = true
   active = false
   constructor(surface) {
     const arrows = ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown']
@@ -88,13 +85,10 @@ export class Controls {
     }
   }
 
-  // Sample the resting angle immediately before arming. Smoothing from a
-  // stale value could otherwise start a countdown while still tilted.
+  // Start from the actual tilt at release, including after a pause.
   sync() {
-    if (!this.usingMotion) return
-    this.x = clamp(this.sensor.x, 0.65)
-    this.z = clamp(this.sensor.z, 0.65)
-    this.faceUp = this.sensor.faceUp
+    this.x = clamp(this.sensor?.x ?? 0, 0.65)
+    this.z = clamp(this.sensor?.z ?? 0, 0.65)
   }
 
   clear() { this.keys.clear(); this.stick = null }
@@ -108,6 +102,5 @@ export class Controls {
     const follow = 1 - Math.exp(-dt * 15)
     this.x += (clamp(input?.x ?? 0, 0.65) - this.x) * follow
     this.z += (clamp(input?.z ?? 0, 0.65) - this.z) * follow
-    this.faceUp = input?.faceUp ?? true
   }
 }
