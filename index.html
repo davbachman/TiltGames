@@ -42,6 +42,7 @@
       </aside>
       <div id="lane">
         <canvas id="scene" aria-label="3D bowling lane with ten pins at the far end and a bowling ball at the near end"></canvas>
+        <button class="primary" id="release" hidden><svg><use href="#play"/></svg>Tap to roll</button>
         <div id="announce" role="status" hidden></div>
       </div>
       <aside class="panel deck">
@@ -51,8 +52,12 @@
       </aside>
     </div>
     <div id="console">
+      <div id="difficulty" role="radiogroup" aria-label="Difficulty">
+        <label><input type="radio" name="level" value="easy"><span>Easy</span></label>
+        <label><input type="radio" name="level" value="medium" checked><span>Medium</span></label>
+        <label><input type="radio" name="level" value="hard"><span>Hard</span></label>
+      </div>
       <button class="primary" id="start" disabled><svg><use href="#play"/></svg><span>Loading</span></button>
-      <button class="primary" id="release" hidden><svg><use href="#play"/></svg>Tap to roll</button>
       <div id="status" aria-live="polite" hidden></div>
       <div id="tip"><svg><use href="#phone"/></svg><span>Hold your device with the bottom edge toward you</span></div>
     </div>
@@ -60,7 +65,7 @@
 
   <dialog id="sheet" aria-labelledby="score-title">
     <div class="dialog-head">
-      <h2 id="score-title">Score sheet</h2>
+      <h2 id="score-title">Score sheet</h2><span id="current-level"></span>
       <button class="round close" aria-label="Close score sheet"><svg><use href="#close"/></svg></button>
     </div>
     <div id="frames"></div>
@@ -80,6 +85,7 @@
       <li><strong>Tilt to roll</strong>Lower the far edge. A steeper tilt builds speed faster. Tip left or right to curve the ball. Keep clear of the gutters.</li>
       <li><strong>Check your score</strong>Pull down the score tab to see all ten frames. A strike (X) adds your next two rolls. A spare (/) adds the next one.</li>
     </ol>
+    <p>Longer lanes, smaller balls, and narrower pins with less bounce make each level harder. Choose a level before starting or use Score → New game.</p>
     <p>No motion sensor? Tap to roll, then drag up and hold or use the arrow keys.</p>
     <label class="option"><input id="countdown" type="checkbox">3–2–1 countdown after each tap</label>
     <button class="primary close">Got it</button>
@@ -87,7 +93,7 @@
 
   <dialog id="restart" aria-labelledby="reset-title">
     <div class="dialog-head"><h2 id="reset-title">New game?</h2></div>
-    <p>Your current score will be cleared.</p>
+    <p id="reset-note">Your current score will be cleared.</p>
     <div class="actions"><button class="secondary close">Cancel</button><button class="primary" id="confirm">New game</button></div>
   </dialog>
 </body>

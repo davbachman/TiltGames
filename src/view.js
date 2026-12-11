@@ -6,6 +6,8 @@ import { glow, maple, resin } from './textures.js'
 const lit = (color, shininess = 30, specular = 0x38313f) =>
   new T.MeshPhongMaterial({color, shininess, specular})
 const neon = color => new T.MeshBasicMaterial({color})
+const BASE_ASPECT = .45
+const BASE_FOV = 33
 
 function pinGeometry() {
   const profile = [
@@ -34,13 +36,13 @@ export class View {
     this.renderer.shadowMap.enabled = true
     this.renderer.shadowMap.type = T.PCFSoftShadowMap
     this.scene = new T.Scene()
-    this.camera = new T.PerspectiveCamera(33, 0.45, 0.2, 40)
+    this.camera = new T.PerspectiveCamera(BASE_FOV, BASE_ASPECT, 0.2, 40)
     this.halo = glow()
     this.scene.add(new T.HemisphereLight(0xfff6ff, 0xcca4df, 1.57))
     const sun = new T.DirectionalLight(0xfff6ea, 2.03)
     sun.position.set(-4,7,-3)
     sun.castShadow = true
-    Object.assign(sun.shadow.camera, {left:-2.7,right:2.7,top:3.2,bottom:-3.2,near:1,far:17})
+    Object.assign(sun.shadow.camera, {left:-2.7,right:2.7,top:3.8,bottom:-3.8,near:1,far:17})
     sun.shadow.normalBias = .007
     sun.shadow.bias = -.00024
     sun.shadow.mapSize.set(1024,1024)
@@ -48,6 +50,8 @@ export class View {
     const rim = new T.DirectionalLight(0xacbaff,1.05)
     rim.position.set(4,1,-3)
     this.scene.add(rim)
+    this.board = new T.Group()
+    this.scene.add(this.board)
     this.makeLane()
     const pin = pinGeometry()
     const plastic = lit(0xffffff, 54, 0xbab8ff)
@@ -59,25 +63,25 @@ export class View {
     this.resize()
   }
 
-  mesh(shape, material, x=0, y=0, z=0) {
+  mesh(shape, material, x=0, y=0, z=0, parent=this.board) {
     const mesh = new T.Mesh(shape, material)
     mesh.position.set(x,y,z)
-    this.scene.add(mesh)
+    parent.add(mesh)
     return mesh
   }
 
-  spot(x, y, z, w, h, color, opacity, additive = false) {
+  spot(x, y, z, w, h, color, opacity, additive, parent = this.board) {
     const mat = new T.MeshBasicMaterial({map:this.halo, color, transparent:true, opacity,
       depthWrite:false, blending:additive ? T.AdditiveBlending : T.NormalBlending})
-    const mesh = this.mesh(new T.PlaneGeometry(w,h), mat, x,y,z)
+    const mesh = this.mesh(new T.PlaneGeometry(w,h), mat, x,y,z, parent)
     mesh.rotation.x = -Math.PI / 2
     return mesh
   }
 
   piece(geometry, mat, width) {
-    const obj = this.mesh(geometry,mat)
+    const obj = this.mesh(geometry,mat,0,0,0,this.scene)
     obj.castShadow = true
-    const shade = this.spot(0,.003,0,width,width,0x310f33,.6)
+    const shade = this.spot(0,.003,0,width,width,0x310f33,.6,false,this.scene)
     return {obj, shade}
   }
 
@@ -137,6 +141,14 @@ export class View {
     if (!w || !h) return
     this.renderer.setPixelRatio(Math.min(2.75, Math.max(1.5, window.devicePixelRatio)))
     this.renderer.setSize(w,h,false)
+    // Keep the horizontal field of view fixed. Extra vertical space extends
+    // the wood and rails without shrinking or stretching the rolling pieces.
+    const stretch = BASE_ASPECT * h / w
+    this.board.scale.z = stretch
+    this.camera.aspect = w / h
+    const halfFov = T.MathUtils.degToRad(BASE_FOV / 2)
+    this.camera.fov = T.MathUtils.radToDeg(2 * Math.atan(Math.tan(halfFov) * stretch))
+    this.camera.updateProjectionMatrix()
     this.dirty = true
   }
 
@@ -153,15 +165,29 @@ export class View {
     m[8] = -x * m[0] / height
     m[9] = z * m[5] / height
     camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
+    // Fit the full track even on short screens. Preserve the geometry of
+    // the pin deck and the starting area, fitting only the open lane between.
+    const displayEnd = END * this.board.scale.z
+    const deck = 1.7
+    const approach = .75
+    const displayZ = z => {
+      const distance = lane.end + z
+      const fraction = T.MathUtils.smoothstep(distance, deck, 2 * lane.end - approach)
+      return z + (2 * fraction - 1) * (displayEnd - lane.end)
+    }
+    const {scale} = lane.settings
     const sync = (piece, body) => {
       const {obj, shade} = piece
       const p = body?.translation()
-      obj.visible = Boolean(p && p.y > -.29 && Math.abs(p.z) < END+.13 && Math.abs(p.x) < 1.23)
-      shade.visible = obj.visible && Math.abs(p.x) < HALF && Math.abs(p.z) < END
+      obj.visible = Boolean(p && p.y > -.29 && Math.abs(p.z) < lane.end+.13 && Math.abs(p.x) < 1.23)
+      shade.visible = obj.visible && Math.abs(p.x) < HALF && Math.abs(p.z) < lane.end
       if (!obj.visible) return
-      obj.position.copy(p)
+      const screenZ = displayZ(p.z)
+      obj.scale.set(scale, piece === this.ball ? scale : 1, scale)
+      obj.position.set(p.x, p.y, screenZ)
+      shade.scale.setScalar(scale)
       obj.quaternion.copy(body.rotation())
-      shade.position.set(p.x+.015,.004,p.z+.015)
+      shade.position.set(p.x+.015,.004,screenZ+.015)
     }
     for (const pin of this.pins) pin.obj.visible = pin.shade.visible = false
     for (const {id,body} of lane.pins) sync(this.pins[id-1],body)

@@ -1,6 +1,6 @@
 import {Game} from './scoring.js'
 import {BallRelease, Controls} from './controls.js'
-import {initPhysics, Lane, FULL_RACK, DT} from './physics.js'
+import {initPhysics, Lane, FULL_RACK, DT, DEFAULT_LEVEL} from './physics.js'
 import {View} from './view.js'
 import {Audio} from './audio.js'
 
@@ -9,6 +9,7 @@ const controls = new Controls($('playfield'))
 const audio = new Audio()
 const touch = navigator.maxTouchPoints > 0
 const fallbackTip = touch ? 'Drag up and hold to roll. Drag sideways to steer.' : 'Use arrow keys or drag to tilt'
+const difficulty = $('difficulty')
 let game = new Game()
 let lane, view, release
 let phase = 'idle', remaining, outcome
@@ -50,6 +51,7 @@ function hud() {
   $('total').textContent = game.score
 }
 function fillSheet() {
+  $('current-level').textContent = lane?.level ?? DEFAULT_LEVEL
   $('frames').replaceChildren()
   game.sheet.forEach(({marks, total}, i) => {
     const cell = document.createElement('div')
@@ -61,6 +63,22 @@ function fillSheet() {
   })
   $('score-value').textContent = game.score
   $('new').hidden = phase === 'idle' || phase === 'loading'
+}
+
+function applyDifficulty() {
+  const level = difficulty.querySelector(':checked').value
+  if (lane?.level === level) return
+  lane?.world.free()
+  lane = new Lane(level)
+  lane.onHit = (force,id) => audio.pin(force,id)
+  $('app').dataset.level = level
+  view.dirty = true
+}
+
+// Preview the selected sizes on the title screen. Keep a running game's
+// physics and score intact until the player confirms a new game.
+difficulty.onchange = () => {
+  if (view && phase === 'idle' && !$('restart').open) applyDifficulty()
 }
 
 function setBall() {
@@ -77,11 +95,14 @@ function setBall() {
   controls.clear()
   controls.sync()
   $('release').hidden = false
-  tip(controls.usingMotion ? 'Tap the lane when you’re ready' : fallbackTip, controls.usingMotion)
+  tip(controls.usingMotion ? 'Tilt forward to roll, sideways to steer' : fallbackTip, controls.usingMotion)
   lastTime = performance.now()
 }
 async function start() {
   $('start').hidden = true
+  $('app').classList.add('in-game')
+  $('reset-note').after(difficulty)
+  applyDifficulty()
   if (phase === 'idle') {
     phase = 'loading'
     status('Getting ready')
@@ -102,7 +123,6 @@ function tapToRoll() {
   updateRelease(0)
 }
 $('playfield').onclick = tapToRoll
-$('release').onclick = tapToRoll
 
 function updateRelease(dt) {
   const count = release.update(dt)
@@ -184,6 +204,8 @@ function frame(time) {
           phase = 'done'
           announce('')
           status('')
+          $('app').classList.remove('in-game')
+          $('console').prepend(difficulty)
           $('start').hidden = false
           $('start').querySelector('span').textContent = 'Play again'
           showDialog('sheet')
@@ -222,8 +244,18 @@ function showDialog(id) {
 }
 $('help').onclick = () => showDialog('guide')
 $('tab').onclick = () => showDialog('sheet')
-$('new').onclick = () => game.finished ? restart() : showDialog('restart')
+$('new').onclick = () => {
+  $('reset-note').hidden = game.finished
+  $('reset-note').after(difficulty)
+  const selection = difficulty.querySelector(':checked')
+  $('restart').onclose = () => {
+    selection.checked = true
+    if (phase === 'done') $('console').prepend(difficulty)
+  }
+  showDialog('restart')
+}
 function restart() {
+  $('restart').onclose = null
   for (const dialog of document.querySelectorAll('dialog[open]')) dialog.close()
   start()
 }
@@ -264,9 +296,8 @@ $('audio').onclick = () => {
 async function init() {
   if (!touch) tip('Use arrow keys or drag to tilt')
   await initPhysics()
-  lane = new Lane()
-  lane.onHit = (force,id) => audio.pin(force,id)
   view = new View($('scene'))
+  applyDifficulty()
   view.draw(lane,controls)
   $('start').querySelector('span').textContent = 'Start game'
   $('start').disabled = false
