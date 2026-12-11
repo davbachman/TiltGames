@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
-import { END, HALF, RADIUS, GUTTER, FULL_RACK } from './physics.js'
+import { END, HALF, PIECE_SCALE, RADIUS, GUTTER, FULL_RACK } from './physics.js'
 import { glow, maple, resin } from './textures.js'
 
 const lit = (color, shininess = 30, specular = 0x38313f) =>
@@ -8,6 +8,8 @@ const lit = (color, shininess = 30, specular = 0x38313f) =>
 const neon = color => new T.MeshBasicMaterial({color})
 const BASE_ASPECT = .45
 const BASE_FOV = 33
+// Half-length of the board model before fitting it to the screen.
+const BOARD_END = 2.75
 
 function pinGeometry() {
   const profile = [
@@ -54,6 +56,7 @@ export class View {
     this.scene.add(this.board)
     this.makeLane()
     const pin = pinGeometry()
+    pin.scale(PIECE_SCALE, 1, PIECE_SCALE)
     const plastic = lit(0xffffff, 54, 0xbab8ff)
     plastic.vertexColors = true
     this.pins = FULL_RACK.map(() => this.piece(pin, plastic, 0.345))
@@ -82,6 +85,7 @@ export class View {
     const obj = this.mesh(geometry,mat,0,0,0,this.scene)
     obj.castShadow = true
     const shade = this.spot(0,.003,0,width,width,0x310f33,.6,false,this.scene)
+    shade.scale.setScalar(PIECE_SCALE)
     return {obj, shade}
   }
 
@@ -93,14 +97,14 @@ export class View {
     const box = (w,h,l,x,y,z,mat,r = 0) => this.mesh(
       r ? new RoundedBoxGeometry(w,h,l,2,r) : new T.BoxGeometry(w,h,l), mat,x,y,z)
     box(2.32,.18,5.84,0,-.275,0,casing,.085)
-    const floor = this.mesh(new T.PlaneGeometry(HALF*2,END*2),
+    const floor = this.mesh(new T.PlaneGeometry(HALF*2,BOARD_END*2),
       new T.MeshPhongMaterial({map:maple(),shininess:48,specular:0x442b1e}))
     floor.rotation.x = -Math.PI / 2
     floor.receiveShadow = true
-    box(HALF*2,.115,END*2,0,-.061,0,lit(0x883d21))
+    box(HALF*2,.115,BOARD_END*2,0,-.061,0,lit(0x883d21))
     for (const side of [-1,1]) {
       // Recessed, semi-cylindrical metal troughs.
-      const pipe = new T.CylinderGeometry(.161,.161,END*2,40,1,true,Math.PI/2,Math.PI)
+      const pipe = new T.CylinderGeometry(.161,.161,BOARD_END*2,40,1,true,Math.PI/2,Math.PI)
       pipe.rotateX(-Math.PI/2)
       const metal = lit(0xffffff,64,0x443368)
       const colors = []
@@ -116,7 +120,7 @@ export class View {
       metal.vertexColors = true
       metal.side = T.DoubleSide
       this.mesh(pipe,metal,GUTTER * side,-.003)
-      box(.024,.032,END*2,side*(HALF+.009),-.014,0,edge)
+      box(.024,.032,BOARD_END*2,side*(HALF+.009),-.014,0,edge)
       box(.106,.206,5.64,side*1.119,-.028,0,casing,.036)
       box(.018,.024,5.5,side*1.067,.036,0,edge,.007)
       box(.045,.018,5.49,side*1.121,.076,0,neon(0xa43dff),.009)
@@ -167,25 +171,22 @@ export class View {
     camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
     // Fit the full track even on short screens. Preserve the geometry of
     // the pin deck and the starting area, fitting only the open lane between.
-    const displayEnd = END * this.board.scale.z
+    const displayEnd = BOARD_END * this.board.scale.z
     const deck = 1.7
     const approach = .75
     const displayZ = z => {
-      const distance = lane.end + z
-      const fraction = T.MathUtils.smoothstep(distance, deck, 2 * lane.end - approach)
-      return z + (2 * fraction - 1) * (displayEnd - lane.end)
+      const distance = END + z
+      const fraction = T.MathUtils.smoothstep(distance, deck, 2 * END - approach)
+      return z + (2 * fraction - 1) * (displayEnd - END)
     }
-    const {scale} = lane.settings
     const sync = (piece, body) => {
       const {obj, shade} = piece
       const p = body?.translation()
-      obj.visible = Boolean(p && p.y > -.29 && Math.abs(p.z) < lane.end+.13 && Math.abs(p.x) < 1.23)
-      shade.visible = obj.visible && Math.abs(p.x) < HALF && Math.abs(p.z) < lane.end
+      obj.visible = Boolean(p && p.y > -.29 && Math.abs(p.z) < END+.13 && Math.abs(p.x) < 1.23)
+      shade.visible = obj.visible && Math.abs(p.x) < HALF && Math.abs(p.z) < END
       if (!obj.visible) return
       const screenZ = displayZ(p.z)
-      obj.scale.set(scale, piece === this.ball ? scale : 1, scale)
       obj.position.set(p.x, p.y, screenZ)
-      shade.scale.setScalar(scale)
       obj.quaternion.copy(body.rotation())
       shade.position.set(p.x+.015,.004,screenZ+.015)
     }
