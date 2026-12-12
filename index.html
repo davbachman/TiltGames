@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#100c26">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="description" content="Play a 3D game of ten-pin bowling by tilting your phone or tablet.">
+  <meta name="description" content="Play 3D ten-pin bowling with your phone’s tilt or a laptop trackpad.">
   <title>TiltBowl</title>
   <link rel="icon" href="ball.svg">
   <link rel="stylesheet" href="style.css">
@@ -51,6 +51,7 @@
         <div class="legend"><span>Standing</span><span>Down</span></div>
       </aside>
     </div>
+    <div id="neutral" aria-hidden="true" hidden></div>
     <div id="console">
       <button class="primary" id="start" disabled><svg><use href="#play"/></svg><span>Loading</span></button>
       <div id="status" aria-live="polite" hidden></div>
@@ -76,11 +77,14 @@
       <button class="round close" aria-label="Close help"><svg><use href="#close"/></svg></button>
     </div>
     <ol>
-      <li><strong>Tap to release</strong>Allow motion access. Hold the screen face up with the bottom edge toward you. Tap the lane to release each ball at any tilt.</li>
-      <li><strong>Tilt to roll</strong>Lower the far edge. A steeper tilt builds speed faster. Tip left or right to curve the ball. Keep clear of the gutters.</li>
+      <li class="motion-help"><strong>Tap to release</strong>Allow motion access. Hold the screen face up with the bottom edge toward you. Tap the lane to release each ball at any tilt.</li>
+      <li class="motion-help"><strong>Tilt to roll</strong>Lower the far edge. A steeper tilt builds speed faster. Tip left or right to curve the ball. Keep clear of the gutters.</li>
+      <li class="pad-help"><strong>Click to release</strong>Click the lane once. The ring marks the level position. You can let go of the button.</li>
+      <li class="pad-help"><strong>Slide to tilt</strong>Slide one finger up on the trackpad to accelerate or sideways to steer. Hold still to keep the tilt. Move the pointer back to the ring to level the lane.</li>
       <li><strong>Check your score</strong>Pull down the score tab to see all ten frames. A strike (X) adds your next two rolls. A spare (/) adds the next one.</li>
     </ol>
-    <p>No motion sensor? Tap to roll, then drag up and hold or use the arrow keys.</p>
+    <p class="motion-help">No motion sensor? Tap to roll, then drag up and hold or use the arrow keys.</p>
+    <p class="pad-help">You can also steer with a mouse or the arrow keys.</p>
     <label class="option"><input id="countdown" type="checkbox">3–2–1 countdown after each tap</label>
     <button class="primary close">Got it</button>
   </dialog>

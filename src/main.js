@@ -8,12 +8,15 @@ const $ = id => document.getElementById(id)
 const controls = new Controls($('playfield'))
 const audio = new Audio()
 const touch = navigator.maxTouchPoints > 0
-const fallbackTip = touch ? 'Drag up and hold to roll. Drag sideways to steer.' : 'Use arrow keys or drag to tilt'
+const trackpadTip = 'Slide one finger up on the trackpad to roll, sideways to steer'
+const fallbackTip = !touch || matchMedia('(any-pointer: fine)').matches
+  ? trackpadTip : 'Drag up and hold to roll. Drag sideways to steer.'
 let game = new Game()
 let lane, view, release
 let phase = 'idle', remaining, outcome
 let lastTime, accumulator = 0
 let lastX = 0, lastZ = 0
+let lastOrigin = null
 
 function tip(text, mobile = false) {
   $('tip').querySelector('span').textContent = text
@@ -192,6 +195,16 @@ function frame(time) {
       }
     }
   }
+  const origin = controls.trackpad
+  if (origin !== lastOrigin) {
+    const ring = $('neutral')
+    ring.hidden = !origin
+    if (origin) {
+      ring.style.left = origin.left + 'px'
+      ring.style.top = origin.top + 'px'
+    }
+    lastOrigin = origin
+  }
   if (view.dirty || Math.abs(lastX-controls.x) + Math.abs(lastZ-controls.z) > .0008) {
     view.draw(lane,controls)
     lastX = controls.x
@@ -263,7 +276,7 @@ $('audio').onclick = () => {
 }
 
 async function init() {
-  if (!touch) tip('Use arrow keys or drag to tilt')
+  if (!touch) tip(trackpadTip)
   await initPhysics()
   view = new View($('scene'))
   lane = new Lane()

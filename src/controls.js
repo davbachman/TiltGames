@@ -1,6 +1,16 @@
 const radians = Math.PI / 180
 const clamp = (n, max) => Math.max(-max, Math.min(n, max))
 
+function neutralPointer(e) {
+  return {id: e.pointerId, left: e.clientX, top: e.clientY, x: 0, z: 0}
+}
+
+function tiltPointer(pointer, e) {
+  const scale = Math.min(130, window.innerHeight * 0.21)
+  pointer.x = clamp((e.clientX - pointer.left) / scale * 0.18, 0.46)
+  pointer.z = clamp((e.clientY - pointer.top) / scale * 0.4, 0.62)
+}
+
 // Components of gravity in the currently visible screen's coordinate system.
 // Positive x points right. Positive z goes toward the bottom edge.
 export function gravity(beta, gamma, angle = 0) {
@@ -28,6 +38,8 @@ export class Controls {
   keys = new Set()
   sensor = null
   stick = null
+  pad = null
+  releasePointer = ''
   motion = false
   x = 0
   z = 0
@@ -37,23 +49,42 @@ export class Controls {
     window.addEventListener('keydown', e => {
       if (!this.active || !arrows.includes(e.key)) return
       e.preventDefault()
+      this.pad = null
       this.keys.add(e.key)
     })
     window.addEventListener('keyup', e => this.keys.delete(e.key))
     window.addEventListener('blur', () => this.clear())
     surface.addEventListener('pointerdown', e => {
-      if (!this.active || !e.isPrimary || e.button !== 0) return
+      if (!e.isPrimary || e.button !== 0) return
+      this.pad = null
+      if (!this.active) {
+        // A convertible laptop may also report device orientation.
+        this.releasePointer = e.pointerType
+        return
+      }
       surface.setPointerCapture(e.pointerId)
-      this.stick = {id: e.pointerId, left: e.clientX, top: e.clientY, x: 0, z: 0}
+      this.stick = neutralPointer(e)
+    })
+    // A one-finger trackpad slide is reported as a mouse move with no
+    // buttons. Use the release click as level and hold the tilt at rest.
+    surface.addEventListener('pointerup', e => {
+      if (e.pointerType === 'mouse' && e.button === 0) this.pad = neutralPointer(e)
     })
     surface.addEventListener('pointermove', e => {
-      const stick = this.stick
-      if (stick?.id !== e.pointerId) return
-      const scale = Math.min(130, innerHeight * 0.21)
-      stick.x = clamp((e.clientX - stick.left) / scale * 0.18, 0.46)
-      stick.z = clamp((e.clientY - stick.top) / scale * 0.4, 0.62)
+      if (this.stick) {
+        if (this.stick.id === e.pointerId) tiltPointer(this.stick, e)
+        return
+      }
+      if (e.pointerType !== 'mouse' || e.buttons || this.keys.size || this.usingMotion) return
+      if (!this.active || !this.pad) this.pad = neutralPointer(e)
+      else tiltPointer(this.pad, e)
     })
-    surface.addEventListener('lostpointercapture', () => this.stick = null)
+    surface.addEventListener('pointerleave', e => {
+      if (e.pointerType === 'mouse') this.pad = null
+    })
+    surface.addEventListener('lostpointercapture', e => {
+      if (this.stick?.id === e.pointerId) this.stick = null
+    })
   }
 
   async enableMotion() {
@@ -87,18 +118,21 @@ export class Controls {
 
   // Start from the actual tilt at release, including after a pause.
   sync() {
-    this.x = clamp(this.sensor?.x ?? 0, 0.65)
-    this.z = clamp(this.sensor?.z ?? 0, 0.65)
+    this.x = this.usingMotion ? clamp(this.sensor.x, 0.65) : 0
+    this.z = this.usingMotion ? clamp(this.sensor.z, 0.65) : 0
   }
 
-  clear() { this.keys.clear(); this.stick = null }
-  get usingMotion() { return this.motion && Boolean(this.sensor) }
+  clear() { this.keys.clear(); this.stick = null; this.pad = null }
+  get usingMotion() { return this.releasePointer !== 'mouse' && this.motion && Boolean(this.sensor) }
+  get trackpad() {
+    return this.active && !this.usingMotion && !this.stick && !this.keys.size ? this.pad : null
+  }
 
   update(dt) {
     const key = direction => Number(this.keys.has('Arrow' + direction))
     const input = this.stick || (this.keys.size ? {
       x: (key('Right') - key('Left')) * 0.14, z: (key('Down') - key('Up')) * 0.34
-    } : this.sensor)
+    } : this.usingMotion ? this.sensor : this.trackpad)
     const follow = 1 - Math.exp(-dt * 15)
     this.x += (clamp(input?.x ?? 0, 0.65) - this.x) * follow
     this.z += (clamp(input?.z ?? 0, 0.65) - this.z) * follow

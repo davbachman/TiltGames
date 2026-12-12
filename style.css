@@ -105,6 +105,11 @@ h1 span span{color:var(--gold)}
   position:relative;
 }
 #app:has(#release:not([hidden])) #playfield{cursor:pointer}
+#neutral {
+  position:absolute;translate:-50% -50%;pointer-events:none;
+  width:18px;height:18px;border-radius:50%;border:2px solid #fff;
+  box-shadow:0 0 0 2px #401951cf,inset 0 0 0 2px #401951cf;
+}
 #lane {
   height:100%;max-height:calc(195vw + var(--extra));width:var(--lane-width);position:relative;
   background:radial-gradient(ellipse at center,#903dff6b,transparent 70%);
@@ -228,6 +233,8 @@ dialog .primary{min-height:45px;border-radius:13px;font-size:21px;padding:0 24px
 .option{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;margin:0 0 16px;border-top:1px solid var(--line);padding-top:10px}
 .option input{width:20px;height:20px;margin:0;accent-color:var(--gold)}
 #guide .primary{width:100%}
+@media(pointer:fine){.motion-help{display:none}}
+@media not all and (pointer:fine){.pad-help{display:none}}
 .secondary {
   border:1px solid #957fc169;background:#4434689e;color:white;
   padding:10px 16px;gap:8px;border-radius:12px;font-weight:600;font-size:15px;min-height:44px;

@@ -11,7 +11,9 @@ A single-player 3D ten-pin game built for a phone or tablet held flat in portrai
 3. Lower the far edge. Holding a tilt accelerates the ball. Leaning further increases that acceleration. Tilt a little left or right to steer, or tip back to slow down.
 4. Tap or pull down **Score** for the score sheet. A strike awards the next two rolls as a bonus. A spare awards one. Totals stay blank until those rolls are known.
 
-With motion unavailable, release the ball, then drag up and hold or use the arrow keys. The score sheet and help panel pause the game.
+**On a laptop**, click **Tap to roll** once. Slide one finger up on the trackpad without pressing down. The farther you move from the ring, the steeper the tilt. Slide left or right to steer, or back toward you to slow down. A stationary pointer holds the tilt. Move the pointer back to the ring to level the lane.
+
+A mouse works the same way. You can also use the arrow keys or drag on the screen. The score sheet and help panel pause the game.
 
 To start over, open **Score → New game** and confirm. Cancel to keep your current game.
 

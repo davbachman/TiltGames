@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {gravity, BallRelease} from '../src/controls.js'
+import {gravity, BallRelease, Controls} from '../src/controls.js'
 test('tilting the far edge down accelerates up the lane in each orientation', () => {
   for (const coords of [[-15,0,0],[0,15,90],[15,0,180],[0,-15,270]]) {
     const {x,z} = gravity(...coords)
@@ -30,4 +30,87 @@ test('an optional countdown starts on tap and cannot be restarted by another tap
   release.tap(true)
   assert.equal(release.update(1), 1)
   assert.equal(release.update(1), 0)
+})
+
+function playfield(t) {
+  const surface = new EventTarget()
+  globalThis.window = Object.assign(new EventTarget(), {innerHeight: 800})
+  t.after(() => { delete globalThis.window })
+  const controls = new Controls(surface)
+  const pointer = (type, x, y, pointerType = 'mouse') => {
+    surface.dispatchEvent(Object.assign(new Event('pointer' + type), {
+      clientX:x, clientY:y, pointerId:1, pointerType, isPrimary:true,
+      buttons:type === 'down' ? 1 : 0, button:0
+    }))
+  }
+  const release = pointerType => {
+    pointer('down', 500, 400, pointerType)
+    pointer('up', 500, 400, pointerType)
+    controls.sync()
+    controls.active = true
+  }
+  return {controls, pointer, release}
+}
+
+test('a button-free slide tilts from the release point and holds until recentered', t => {
+  const {controls, pointer, release} = playfield(t)
+  pointer('move', 400, 250)
+  controls.update(1)
+  assert.equal(controls.z, 0)
+  release()
+  pointer('move', 500, 335)
+  controls.update(1)
+  assert.ok(Math.abs(controls.z + .2) < 1e-5)
+  pointer('move', 565, 270)
+  controls.update(1)
+  assert.ok(controls.x > .08 && controls.z < -.39)
+  controls.update(3)
+  assert.ok(controls.x > .08 && controls.z < -.39)
+  pointer('move', 435, 465)
+  controls.update(1)
+  assert.ok(controls.x < -.08 && controls.z > .19)
+  pointer('move', 500, 400)
+  controls.update(1)
+  assert.ok(Math.hypot(controls.x,controls.z) < 1e-5)
+})
+
+test('leaving the lane, pressing arrow keys, and pausing clear trackpad tilt', t => {
+  const {controls, pointer, release} = playfield(t)
+  release()
+  pointer('move', 500, 300)
+  pointer('leave', 500, 50)
+  assert.equal(controls.trackpad, null)
+  pointer('move', 600, 200)
+  controls.update(1)
+  assert.equal(controls.z, 0)
+  pointer('move', 600, 300)
+  window.dispatchEvent(Object.assign(new Event('keydown'), {key:'ArrowUp'}))
+  controls.update(1)
+  assert.ok(controls.z < -.33)
+  window.dispatchEvent(Object.assign(new Event('keyup'), {key:'ArrowUp'}))
+  assert.equal(controls.trackpad, null)
+  pointer('move', 400, 200)
+  pointer('move', 400, 120)
+  controls.clear()
+  assert.equal(controls.trackpad, null)
+  controls.update(1)
+  assert.ok(Math.abs(controls.z) < 1e-5)
+})
+
+test('on a device with both inputs the release gesture selects trackpad or motion', t => {
+  const {controls, pointer, release} = playfield(t)
+  controls.motion = true
+  controls.sensor = {x:.1, z:.25}
+  release('mouse')
+  assert.equal(controls.z, 0)
+  pointer('move', 500, 270)
+  controls.update(1)
+  assert.ok(controls.z < -.39)
+  controls.active = false
+  controls.clear()
+  release('touch')
+  pointer('move', 500, 270, 'mouse')
+  controls.update(1)
+  assert.equal(controls.trackpad, null)
+  assert.equal(controls.z, .25)
 })
