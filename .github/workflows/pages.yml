@@ -1,4 +1,4 @@
-name: Publish TiltBowl
+name: Publish TiltGames
 
 on:
   push:
@@ -26,10 +26,10 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
-      - name: Collect the static game
+      - name: Collect the static site
         run: |
           mkdir _site
-          cp -R assets index.html style.css ball.svg carpet.svg LICENSE THIRD-PARTY.txt _site/
+          cp -R assets art *.html *.css *.svg LICENSE THIRD-PARTY.txt _site/
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
@@ -44,6 +44,6 @@ jobs:
       name: github-pages
       url: ${{ steps.publish.outputs.page_url }}
     steps:
-      - name: Publish game
+      - name: Publish games
         id: publish
         uses: actions/deploy-pages@v5

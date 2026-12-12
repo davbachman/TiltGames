@@ -114,3 +114,26 @@ test('on a device with both inputs the release gesture selects trackpad or motio
   assert.equal(controls.trackpad, null)
   assert.equal(controls.z, .25)
 })
+
+test('driving calibration is relative to the starting pose, including a late sensor', t => {
+  const {controls} = playfield(t)
+  controls.motion = true
+  controls.active = true
+  controls.calibrate()
+  controls.sensor = gravity(25,4)
+  controls.update(1)
+  assert.equal(controls.x,0)
+  assert.equal(controls.z,0)
+  controls.sensor = gravity(12,-10)
+  controls.update(1)
+  assert.ok(controls.x < -.2)
+  assert.ok(controls.z < -.2)
+  controls.calibrate()
+  controls.update(1)
+  assert.equal(controls.x,0)
+  assert.equal(controls.z,0)
+  window.dispatchEvent(Object.assign(new Event('keydown'), {key:'ArrowRight'}))
+  controls.update(1)
+  assert.ok(Math.abs(controls.x-.14)<1e-5)
+  assert.equal(controls.z,0)
+})

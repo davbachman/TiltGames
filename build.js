@@ -11,12 +11,12 @@ for (const [name, path] of Object.entries(fonts)) {
   copyFileSync('node_modules/' + path + '.woff2','assets/' + name + '.woff2')
 }
 const options = {
-  entryPoints:['src/main.js'], bundle:true, target:'safari16', minify:true,
-  outfile:'assets/game.js', legalComments:'inline'
+  entryPoints:{bowl:'src/main.js',drive:'src/drive.js',menu:'src/menu.js'}, bundle:true, target:'safari16', minify:true,
+  outdir:'assets', legalComments:'inline'
 }
 if (process.argv.includes('--serve')) {
   const server = await context(options)
   await server.watch()
   await server.serve({host:'0.0.0.0',port:3000,servedir:'.'})
-  console.log('Serving TiltBowl on port 3000')
+  console.log('Serving TiltGames on port 3000')
 } else await build(options)

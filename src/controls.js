@@ -37,6 +37,7 @@ export class BallRelease {
 export class Controls {
   keys = new Set()
   sensor = null
+  zero = {x:0, z:0}
   stick = null
   pad = null
   releasePointer = ''
@@ -116,6 +117,13 @@ export class Controls {
     }
   }
 
+  // Driving uses the natural holding angle at Start or Resume as level.
+  // Bowling always uses absolute gravity, including before release.
+  calibrate() {
+    this.zero = this.sensor
+    this.x = this.z = 0
+  }
+
   // Start from the actual tilt at release, including after a pause.
   sync() {
     this.x = this.usingMotion ? clamp(this.sensor.x, 0.65) : 0
@@ -130,11 +138,13 @@ export class Controls {
 
   update(dt) {
     const key = direction => Number(this.keys.has('Arrow' + direction))
+    if (!this.zero && this.sensor) this.zero = this.sensor
     const input = this.stick || (this.keys.size ? {
       x: (key('Right') - key('Left')) * 0.14, z: (key('Down') - key('Up')) * 0.34
     } : this.usingMotion ? this.sensor : this.trackpad)
+    const offset = input === this.sensor && this.usingMotion ? this.zero : null
     const follow = 1 - Math.exp(-dt * 15)
-    this.x += (clamp(input?.x ?? 0, 0.65) - this.x) * follow
-    this.z += (clamp(input?.z ?? 0, 0.65) - this.z) * follow
+    this.x += (clamp((input?.x ?? 0) - (offset?.x ?? 0), 0.65) - this.x) * follow
+    this.z += (clamp((input?.z ?? 0) - (offset?.z ?? 0), 0.65) - this.z) * follow
   }
 }

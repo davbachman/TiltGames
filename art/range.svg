@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 300" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="dusk" x2="0" y2="1">
+      <stop stop-color="#40147d"/><stop offset="1" stop-color="#160d3f"/>
+    </linearGradient>
+    <linearGradient id="ridge" x2="0" y2="1">
+      <stop stop-color="#ac43e7"/><stop offset="1" stop-color="#401687" stop-opacity=".1"/>
+    </linearGradient>
+    <g id="peaks">
+      <path fill="#7622ad" d="M0 76 79 127 140 115 264 205 311 174 502 260 731 293V300H0Z"/>
+      <path fill="url(#dusk)" stroke="#ac3cd8" d="M-1 113 41 148 94 129 145 182 163 176 300 253 439 274 575 300H-1Z"/>
+      <path fill="url(#ridge)" d="M-1 113 41 148 9 163 0 145ZM94 129 145 182 119 171 103 179ZM163 176 300 253 225 235 201 209Z"/>
+      <path fill="#110b31" stroke="#8e37c0" d="M-1 199 89 230 128 222 184 247 211 244 293 281 391 300H-1Z"/>
+      <path fill="#281152" d="M0 200 87 231 79 242 24 221ZM128 223 184 248 145 241ZM211 245 293 282 240 269Z"/>
+    </g>
+  </defs>
+  <use href="#peaks"/><use href="#peaks" transform="translate(1440 -24) scale(-1 1.08)"/>
+</svg>

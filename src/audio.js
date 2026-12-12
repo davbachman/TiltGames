@@ -1,6 +1,28 @@
 // Short synthesized sounds, including a low rumble driven by ball speed.
 export class Audio {
   enabled = true
+  bindButton(button) {
+    const refresh = () => {
+      const label = this.enabled ? 'Mute sound' : 'Enable sound'
+      button.title = label
+      button.setAttribute('aria-label', label)
+      button.querySelector('use').setAttribute('href', 'art/icons.svg#' + (this.enabled ? 'audio' : 'mute'))
+    }
+    const load = () => {
+      try { this.enabled = localStorage.getItem('tiltgames-muted') !== 'yes' } catch {}
+      refresh()
+    }
+    load()
+    window.addEventListener('pageshow', load)
+    button.onclick = () => {
+      this.enabled = !this.enabled
+      try { localStorage.setItem('tiltgames-muted', this.enabled ? 'no' : 'yes') } catch {}
+      refresh()
+      if (this.enabled) { this.unlock(); this.note(659) }
+      else this.roll(0)
+    }
+  }
+
   unlock() {
     const Context = window.AudioContext || window.webkitAudioContext
     if (!Context) return

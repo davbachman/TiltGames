@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#140e2c">
+  <meta name="description" content="Tilt to steer a 3D sports car along a coastal highway. Dodge traffic and beat your best distance.">
+  <title>TiltDrive · TiltGames</title>
+  <link rel="icon" href="tilt.svg">
+  <link rel="stylesheet" href="common.css">
+  <link rel="stylesheet" href="drive.css">
+  <script defer src="assets/drive.js"></script>
+</head>
+<body>
+  <header>
+    <div class="homelink">
+      <a class="round" href="./" aria-label="Game menu" title="Game menu"><svg><use href="art/icons.svg#menu"/></svg></a>
+      <h1>Tilt<span>Drive</span></h1>
+    </div>
+    <div id="tools">
+      <button class="round" id="audio" aria-label="Mute sound"><svg><use href="art/icons.svg#audio"/></svg></button>
+      <button class="round" id="pause" aria-label="Pause" title="Pause" hidden><svg><use href="art/icons.svg#pause"/></svg></button>
+    </div>
+  </header>
+  <main>
+    <canvas aria-label="Coastal highway with your red sports car near the bottom"></canvas>
+    <div id="neutral" hidden></div>
+    <section id="panel" aria-labelledby="title">
+      <h2 id="title">Tilt<span>Drive</span></h2>
+      <p id="goal">Dodge traffic and go the distance.</p>
+      <div id="instructions">
+        <div id="keys">
+          <svg><path d="M3 12h18M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg> Steer
+          <svg><path d="M12 21V3M5 10l7-7 7 7"/></svg> Accelerate
+          <svg><path d="M12 3v18M5 14l7 7 7-7"/></svg> Brake
+        </div>
+        <p id="input">Use arrow keys or slide on the trackpad.</p>
+      </div>
+      <button class="primary" id="start" disabled><svg><use href="art/icons.svg#play"/></svg><span>Loading</span></button>
+      <p id="best" hidden></p>
+    </section>
+    <div id="notice" role="status" hidden></div>
+  </main>
+  <footer>
+    <div class="speed"><strong id="speed">0</strong><small>km/h</small></div>
+    <div><strong id="meters">0</strong><small>m</small></div>
+    <div id="lives" aria-label="3 lives"><i>♥</i><i>♥</i><i>♥</i></div>
+  </footer>
+</body>
+</html>

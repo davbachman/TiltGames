@@ -3,96 +3,45 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#100c26">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="description" content="Play 3D ten-pin bowling with your phone’s tilt or a laptop trackpad.">
-  <title>TiltBowl</title>
-  <link rel="icon" href="ball.svg">
-  <link rel="stylesheet" href="style.css">
-  <script defer src="assets/game.js"></script>
+  <meta name="theme-color" content="#100b29">
+  <meta name="description" content="Play TiltBowl and TiltDrive. Tilt your phone to steer or play with your arrow keys and trackpad.">
+  <title>TiltGames</title>
+  <link rel="icon" href="tilt.svg">
+  <link rel="stylesheet" href="common.css">
+  <link rel="stylesheet" href="menu.css">
+  <script defer src="assets/menu.js"></script>
 </head>
 <body>
-  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <symbol id="chevron" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></symbol>
-    <symbol id="table" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 10h20M9 10v10M15 10v10"/></symbol>
-    <symbol id="sound" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 8a6 6 0 0 1 0 8M19 5a10 10 0 0 1 0 14"/></symbol>
-    <symbol id="mute" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 10l5 5m0-5-5 5"/></symbol>
-    <symbol id="question" viewBox="0 0 24 24"><path d="M8 8a4.15 4.15 0 1 1 6.3 3.5c-1.7 1-2.3 1.5-2.3 3M12 19h.01"/></symbol>
-    <symbol id="close" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></symbol>
-    <symbol id="reset" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2.4 8M3 4v6h6"/></symbol>
-    <symbol id="phone" viewBox="0 0 24 24"><g transform="rotate(25 12 12)"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></g></symbol>
-    <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" d="M5 4a1.5 1.5 0 0 1 2-1l14 8a1.3 1.3 0 0 1 0 2L7 21a1.5 1.5 0 0 1-2-1Z" stroke="none"/></symbol>
-  </svg>
-  <main id="app">
-    <header>
-      <h1 aria-label="TiltBowl"><img src="ball.svg" alt=""><span>TILT<span>BOWL</span></span></h1>
-      <button id="tab" aria-label="Score sheet" aria-haspopup="dialog" aria-expanded="false" aria-controls="sheet">
-        <svg><use href="#table"/></svg><span>Score<span> sheet</span></span><svg><use href="#chevron"/></svg>
-      </button>
-      <div id="tools">
-        <button class="round" id="audio" aria-label="Mute sound" title="Mute sound"><svg><use href="#sound"/></svg></button>
-        <button class="round" id="help" aria-label="How to play" title="How to play"><svg><use href="#question"/></svg></button>
-      </div>
-    </header>
-    <div id="playfield">
-      <aside class="panel stats">
-        <div><span class="label">Frame</span><div class="value"><span id="frame">1</span><small> / 10</small></div></div>
-        <div><span class="label">Ball</span><div class="value" id="delivery">1</div></div>
-        <div><span class="label">Score</span><div class="value" id="total">0</div></div>
-      </aside>
-      <div id="lane">
-        <canvas id="scene" aria-label="3D bowling lane with ten pins at the far end and a bowling ball at the near end"></canvas>
-        <button class="primary" id="release" hidden><svg><use href="#play"/></svg>Tap to roll</button>
-        <div id="announce" role="status" hidden></div>
-      </div>
-      <aside class="panel deck">
-        <span class="label">Pin deck</span>
-        <div id="diagram" aria-label="Standing pins"></div>
-        <div class="legend"><span>Standing</span><span>Down</span></div>
-      </aside>
-    </div>
-    <div id="neutral" aria-hidden="true" hidden></div>
-    <div id="console">
-      <button class="primary" id="start" disabled><svg><use href="#play"/></svg><span>Loading</span></button>
-      <div id="status" aria-live="polite" hidden></div>
-      <div id="tip"><svg><use href="#phone"/></svg><span>Hold flat with the bottom edge toward you</span></div>
-    </div>
+  <div class="sky" aria-hidden="true"><div class="stars"></div><div class="mountains"></div><div class="grid"></div></div>
+  <div id="tools">
+    <button id="audio" class="round" aria-label="Mute sound"><svg><use href="art/icons.svg#audio"/></svg></button>
+    <button id="help" class="round" aria-haspopup="dialog" aria-label="How to play" title="How to play"><svg><use href="art/icons.svg#help"/></svg></button>
+  </div>
+  <main>
+    <h1 aria-label="TiltGames"><span class="logo"><b>Tilt</b><b>Games</b></span></h1>
+    <h2 id="choose">Select a game</h2>
+    <nav aria-labelledby="choose">
+      <a class="game bowl" href="bowl.html" aria-label="Play TiltBowl">
+        <div class="cover"></div>
+        <div class="caption"><span>Tilt<b>Bowl</b></span><span class="play"><svg><use href="art/icons.svg#play"/></svg>Play</span></div>
+      </a>
+      <a class="game drive" href="drive.html" aria-label="Play TiltDrive">
+        <div class="cover"></div>
+        <div class="caption"><span>Tilt<b>Drive</b></span><span class="play"><svg><use href="art/icons.svg#play"/></svg>Play</span></div>
+      </a>
+    </nav>
+    <p class="hint"><svg><use href="art/icons.svg#tilt"/></svg>Tilt your device <span>or use arrow keys</span></p>
   </main>
-
-  <dialog id="sheet" aria-labelledby="score-title">
+  <dialog aria-labelledby="how">
     <div class="dialog-head">
-      <h2 id="score-title">Score sheet</h2>
-      <button class="round close" aria-label="Close score sheet"><svg><use href="#close"/></svg></button>
+      <h2 id="how">How to play</h2>
+      <button class="round" aria-label="Close help"><svg><use href="art/icons.svg#close"/></svg></button>
     </div>
-    <div id="frames"></div>
-    <div class="sheet-foot"><div><strong id="score-value">0</strong> <span class="label">Total</span></div>
-      <button class="secondary" id="new"><svg><use href="#reset"/></svg>New game</button>
-    </div>
-    <div class="handle" aria-hidden="true"></div>
-  </dialog>
-
-  <dialog id="guide" aria-labelledby="help-title">
-    <div class="dialog-head">
-      <h2 id="help-title">How to play</h2>
-      <button class="round close" aria-label="Close help"><svg><use href="#close"/></svg></button>
-    </div>
-    <ol>
-      <li class="motion-help"><strong>Tap to release</strong>Allow motion access. Hold the screen face up with the bottom edge toward you. Tap the lane to release each ball at any tilt.</li>
-      <li class="motion-help"><strong>Tilt to roll</strong>Lower the far edge. A steeper tilt builds speed faster. Tip left or right to curve the ball. Keep clear of the gutters.</li>
-      <li class="pad-help"><strong>Click to release</strong>Click the lane once. The ring marks the level position. You can let go of the button.</li>
-      <li class="pad-help"><strong>Slide to tilt</strong>Slide one finger up on the trackpad to accelerate or sideways to steer. Hold still to keep the tilt. Move the pointer back to the ring to level the lane.</li>
-      <li><strong>Check your score</strong>Pull down the score tab to see all ten frames. A strike (X) adds your next two rolls. A spare (/) adds the next one.</li>
-    </ol>
-    <p class="motion-help">No motion sensor? Tap to roll, then drag up and hold or use the arrow keys.</p>
-    <p class="pad-help">You can also steer with a mouse or the arrow keys.</p>
-    <label class="option"><input id="countdown" type="checkbox">3–2–1 countdown after each tap</label>
-    <button class="primary close">Got it</button>
-  </dialog>
-
-  <dialog id="restart" aria-labelledby="reset-title">
-    <div class="dialog-head"><h2 id="reset-title">New game?</h2></div>
-    <p>Your current score will be cleared.</p>
-    <div class="actions"><button class="secondary close">Cancel</button><button class="primary" id="confirm">New game</button></div>
+    <p>Choose a game, tap Start and allow motion access. Hold your phone face up with the bottom edge toward you.</p>
+    <p><strong>TiltBowl</strong>Tap the lane to release the ball. Lower the far edge to roll and lean sideways to steer.</p>
+    <p><strong>TiltDrive</strong>Lean left or right to dodge traffic. Tilt forward to accelerate, back to brake and level out to cruise.</p>
+    <p>You can also use the arrow keys, slide on a trackpad, or drag on the screen.</p>
+    <button class="primary">Got it</button>
   </dialog>
 </body>
 </html>

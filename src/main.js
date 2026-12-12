@@ -265,15 +265,7 @@ function swipe(el, direction, action) {
 }
 swipe($('tab'),1,() => { if (!$('sheet').open) showDialog('sheet') })
 swipe($('sheet'),-1,() => $('sheet').close())
-$('audio').onclick = () => {
-  audio.enabled = !audio.enabled
-  const label = audio.enabled ? 'Mute sound' : 'Enable sound'
-  $('audio').title = label
-  $('audio').setAttribute('aria-label',label)
-  $('audio').querySelector('use').setAttribute('href',audio.enabled ? '#sound' : '#mute')
-  if (audio.enabled) {audio.unlock(); audio.note(659)}
-  else audio.roll(0)
-}
+audio.bindButton($('audio'))
 
 async function init() {
   if (!touch) tip(trackpadTip)

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#100c26">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="description" content="Play 3D ten-pin bowling with your phone’s tilt or a laptop trackpad.">
+  <title>TiltBowl · TiltGames</title>
+  <link rel="icon" href="ball.svg">
+  <link rel="stylesheet" href="common.css">
+  <link rel="stylesheet" href="bowl.css">
+  <script defer src="assets/bowl.js"></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="chevron" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></symbol>
+    <symbol id="table" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 10h20M9 10v10M15 10v10"/></symbol>
+    <symbol id="reset" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2.4 8M3 4v6h6"/></symbol>
+    <symbol id="phone" viewBox="0 0 24 24"><g transform="rotate(25 12 12)"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></g></symbol>
+  </svg>
+  <main id="app">
+    <header>
+      <div class="homelink">
+        <a class="round" href="./" aria-label="Game menu" title="Game menu"><svg><use href="art/icons.svg#menu"/></svg></a>
+        <h1 aria-label="TiltBowl"><img src="ball.svg" alt=""><span>TILT<span>BOWL</span></span></h1>
+      </div>
+      <button id="tab" aria-label="Score sheet" aria-haspopup="dialog" aria-expanded="false" aria-controls="sheet">
+        <svg><use href="#table"/></svg><span>Score<span> sheet</span></span><svg><use href="#chevron"/></svg>
+      </button>
+      <div id="tools">
+        <button class="round" id="audio" aria-label="Mute sound" title="Mute sound"><svg><use href="art/icons.svg#audio"/></svg></button>
+        <button class="round" id="help" aria-label="How to play" title="How to play"><svg><use href="art/icons.svg#help"/></svg></button>
+      </div>
+    </header>
+    <div id="playfield">
+      <aside class="panel stats">
+        <div><span class="label">Frame</span><div class="value"><span id="frame">1</span><small> / 10</small></div></div>
+        <div><span class="label">Ball</span><div class="value" id="delivery">1</div></div>
+        <div><span class="label">Score</span><div class="value" id="total">0</div></div>
+      </aside>
+      <div id="lane">
+        <canvas id="scene" aria-label="3D bowling lane with ten pins at the far end and a bowling ball at the near end"></canvas>
+        <button class="primary" id="release" hidden><svg><use href="art/icons.svg#play"/></svg>Tap to roll</button>
+        <div id="announce" role="status" hidden></div>
+      </div>
+      <aside class="panel deck">
+        <span class="label">Pin deck</span>
+        <div id="diagram" aria-label="Standing pins"></div>
+        <div class="legend"><span>Standing</span><span>Down</span></div>
+      </aside>
+    </div>
+    <div id="neutral" aria-hidden="true" hidden></div>
+    <div id="console">
+      <button class="primary" id="start" disabled><svg><use href="art/icons.svg#play"/></svg><span>Loading</span></button>
+      <div id="status" aria-live="polite" hidden></div>
+      <div id="tip"><svg><use href="#phone"/></svg><span>Hold flat with the bottom edge toward you</span></div>
+    </div>
+  </main>
+
+  <dialog id="sheet" aria-labelledby="score-title">
+    <div class="dialog-head">
+      <h2 id="score-title">Score sheet</h2>
+      <button class="round close" aria-label="Close score sheet"><svg><use href="art/icons.svg#close"/></svg></button>
+    </div>
+    <div id="frames"></div>
+    <div class="sheet-foot"><div><strong id="score-value">0</strong> <span class="label">Total</span></div>
+      <button class="secondary" id="new"><svg><use href="#reset"/></svg>New game</button>
+    </div>
+    <div class="handle" aria-hidden="true"></div>
+  </dialog>
+
+  <dialog id="guide" aria-labelledby="help-title">
+    <div class="dialog-head">
+      <h2 id="help-title">How to play</h2>
+      <button class="round close" aria-label="Close help"><svg><use href="art/icons.svg#close"/></svg></button>
+    </div>
+    <ol>
+      <li class="motion-help"><strong>Tap to release</strong>Allow motion access. Hold the screen face up with the bottom edge toward you. Tap the lane to release each ball at any tilt.</li>
+      <li class="motion-help"><strong>Tilt to roll</strong>Lower the far edge. A steeper tilt builds speed faster. Tip left or right to curve the ball. Keep clear of the gutters.</li>
+      <li class="pad-help"><strong>Click to release</strong>Click the lane once. The ring marks the level position. You can let go of the button.</li>
+      <li class="pad-help"><strong>Slide to tilt</strong>Slide one finger up on the trackpad to accelerate or sideways to steer. Hold still to keep the tilt. Move the pointer back to the ring to level the lane.</li>
+      <li><strong>Check your score</strong>Pull down the score tab to see all ten frames. A strike (X) adds your next two rolls. A spare (/) adds the next one.</li>
+    </ol>
+    <p class="motion-help">No motion sensor? Tap to roll, then drag up and hold or use the arrow keys.</p>
+    <p class="pad-help">You can also steer with a mouse or the arrow keys.</p>
+    <label class="option"><input id="countdown" type="checkbox">3–2–1 countdown after each tap</label>
+    <button class="primary close">Got it</button>
+  </dialog>
+
+  <dialog id="restart" aria-labelledby="reset-title">
+    <div class="dialog-head"><h2 id="reset-title">New game?</h2></div>
+    <p>Your current score will be cleared.</p>
+    <div class="actions"><button class="secondary close">Cancel</button><button class="primary" id="confirm">New game</button></div>
+  </dialog>
+</body>
+</html>

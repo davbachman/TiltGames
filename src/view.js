@@ -1,3 +1,4 @@
+import {tiltCamera} from './camera.js'
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { END, HALF, PIECE_SCALE, RADIUS, GUTTER, FULL_RACK } from './physics.js'
@@ -157,18 +158,8 @@ export class View {
   }
 
   draw(lane, tilt) {
-    // Off-axis projection: the lane stays registered to the glass, while
-    // features above and below it shift as the player's viewpoint changes.
     const camera = this.camera
-    const height = 9.85
-    const x = -3.65 * Math.tanh(tilt.x * 2.3)
-    const z = 1.55 - 3.7 * Math.tanh(tilt.z * 1.84)
-    camera.position.set(x, height, z)
-    camera.rotation.x = -Math.PI/2
-    const m = camera.projectionMatrix.elements
-    m[8] = -x * m[0] / height
-    m[9] = z * m[5] / height
-    camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
+    tiltCamera(camera, 9.85, 0, .157, tilt)
     // Fit the full track even on short screens. Preserve the geometry of
     // the pin deck and the starting area, fitting only the open lane between.
     const displayEnd = BOARD_END * this.board.scale.z
