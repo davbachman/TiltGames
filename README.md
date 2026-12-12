@@ -2,7 +2,18 @@
 
 [Play TiltGames on GitHub Pages](https://davbachman.github.io/TiltGames/)
 
-Choose **TiltBowl**, **TiltDrive** or **TiltBoat**. Tap the four squares in the top left of any game to return to the selector. Sound settings carry over between games on the same device.
+Choose **TiltBowl**, **TiltDrive**, **TiltBoat** or **TiltBubble**. Tap the four squares in the top left of any game to return to the selector. Sound settings carry over between games on the same device.
+
+## TiltBubble
+
+[Play the eight underwater puzzles](https://davbachman.github.io/TiltGames/bubble.html)
+
+1. Tap **Enable tilt**, allow motion access and hold your phone steady when you tap **Start puzzle**. Raise the edge you want the bubble to float toward. The gold dot shows which way the bubble will rise.
+2. Collect smaller air pockets and bring one bubble with enough air to the gold ring. The meter shows the air in your largest bubble and how much the ring needs. There is no timer.
+3. Hold a tilt to squeeze through narrow gaps. A pink grate splits a large bubble. The pieces respond to the same tilt, so use walls to bring them back together.
+4. Watch for currents, a moving gate, a spinning paddle and a whirlpool. The vent in Breathing Room releases more air after you collect a bubble.
+
+**Use touch** lets you drag in the direction you want to move. You can also use the arrow keys or a trackpad. Use the circular arrow to restart or pause and resume to set a new neutral angle. Tap the puzzle number to choose any maze. Your selection and solved puzzles are saved on this device.
 
 ## TiltBoat
 
@@ -51,9 +62,11 @@ Use a current Node.js release. Run `npm ci`, then `npm start` for a local develo
 
 The Pages workflow runs on pushes to `main`. It tests the code and runs `npm run build` to generate `assets/` before publishing the static site. All runtime assets are local to the site.
 
-The menu and games have separate entry points. All three games use Three.js with an off-axis camera so the playing surface stays aligned with the screen while tilting reveals the sides of the 3D objects. TiltDrive uses a fixed 120 Hz simulation with continuous steering, a small dead zone and a shared centerline for scenery, traffic and collisions.
+The menu and games have separate entry points. All four games use Three.js with an off-axis camera so the playing surface stays aligned with the screen while tilting reveals the sides of the 3D objects. TiltDrive uses a fixed 120 Hz simulation with continuous steering, a small dead zone and a shared centerline for scenery, traffic and collisions.
 
 TiltBoat uses a 120 Hz simulation. The direction and magnitude of the input set a target heading and speed. The course, chart and collision checks use the same positions. Gate crossings are tested along the path between consecutive positions.
+
+TiltBubble approximates a shallow water tank at 120 Hz. A spring models film compression around a firm core. Air units determine bubble area and are conserved during splits and merges. Three.js renders the maze into a texture for the bubble refraction pass. The tests replay tilt directions to solve each puzzle.
 
 The bowling lane is shortened for visibility. Rapier runs at 120 fixed steps per simulated second. Tilt accelerates the ball, while the pins remain on the deck until a collision. A small dead zone filters motion noise. A stalled delivery ends after 20 seconds.
 
