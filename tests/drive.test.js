@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {PerspectiveCamera, Vector3} from 'three'
-import {Drive, STEP, MAX_SPEED, MIN_SPEED, HALF_ROAD, center} from '../src/road.js'
+import {Drive, STEP, MAX_SPEED, MIN_SPEED, HALF_ROAD, center, lanes} from '../src/road.js'
 import {tiltCamera} from '../src/camera.js'
 
 const level = {x:0,z:0}
@@ -27,6 +27,7 @@ test('steering is proportional, crosses lane lines and stops at any position', (
 test('steer and accelerate together, coast at level, and brake within speed limits', () => {
   const run = new Drive()
   run.traffic = []
+  run.next = Infinity // Keep new traffic out of the speed-limit test.
   advance(run,.2,{x:-.1,z:-.28})
   assert.ok(run.x < 0 && run.speed > 96)
   const {x,speed,distance} = run
@@ -38,6 +39,23 @@ test('steer and accelerate together, coast at level, and brake within speed limi
   assert.equal(run.speed,MAX_SPEED)
   advance(run,3,{x:0,z:.4})
   assert.equal(run.speed,MIN_SPEED)
+})
+
+test('a brief brake buys enough time to reach the only open lane at top speed', () => {
+  function dodge(brake) {
+    const run = new Drive()
+    run.speed = MAX_SPEED
+    run.x = lanes[0]
+    run.traffic = [0,1,2].map(lane => ({lane,z:-21}))
+    run.next = Infinity
+    advance(run,.35,{x:.2,z:brake ? .3 : 0})
+    advance(run,.65,{x:.2,z:0})
+    advance(run,.6)
+    assert.ok(run.traffic.every(car => car.z > 3.9))
+    return run.lives
+  }
+  assert.equal(dodge(false),2)
+  assert.equal(dodge(true),3)
 })
 
 test('the guardrail follows the bend and slows a car pressing against it', () => {

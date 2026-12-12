@@ -1,6 +1,6 @@
 export const LANE = 3.5
 export const HALF_ROAD = 2 * LANE
-export const MAX_SPEED = 200
+export const MAX_SPEED = 220
 export const MIN_SPEED = 45
 export const STEP = 1 / 120
 export const lanes = [-1.5, -.5, .5, 1.5].map(i => i * LANE)
