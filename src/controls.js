@@ -117,11 +117,15 @@ export class Controls {
     }
   }
 
-  // Driving uses the natural holding angle at Start or Resume as level.
-  // Bowling always uses absolute gravity, including before release.
-  calibrate() {
+  async startDrive() {
+    // A tap on a button can produce a mouse click in Safari. Only bowling
+    // uses the pointer that released the ball to select the input source.
+    if (!this.motion) await this.enableMotion()
+    this.clear()
+    this.releasePointer = ''
     this.zero = this.sensor
     this.x = this.z = 0
+    this.active = true
   }
 
   // Start from the actual tilt at release, including after a pause.

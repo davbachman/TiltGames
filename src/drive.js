@@ -38,7 +38,7 @@ function showBest() {
   $('best').textContent = 'Best distance · ' + best.toLocaleString() + ' m'
 }
 
-async function start(event) {
+async function start() {
   const ready = phase === 'ready'
   if (phase === 'loading' || phase === 'playing') return
   if (phase === 'over') run = new Drive()
@@ -46,11 +46,7 @@ async function start(event) {
   $('start').disabled = true
   startLabel.textContent = 'Getting ready'
   audio.unlock()
-  controls.releasePointer = event.pointerType || ''
-  if (ready && touch) await controls.enableMotion()
-  controls.clear()
-  controls.calibrate()
-  controls.active = true
+  await controls.startDrive()
   $('start').disabled = false
   $('panel').hidden = true
   $('pause').hidden = false
@@ -76,7 +72,8 @@ function stop() {
   $('notice').hidden = true
   $('neutral').hidden = true
   $('panel').hidden = false
-  if (touch) $('input').textContent = controls.usingMotion ? 'Hold steady to reset your neutral tilt.' : fallbackTip
+  if (controls.usingMotion) $('input').textContent = 'Tilt active. Hold steady to reset your neutral tilt.'
+  else if (touch) $('input').textContent = fallbackTip
   showBest()
 }
 
