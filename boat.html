@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#140e2c">
+  <meta name="description" content="Steer a speedboat through ten buoy gates in a tropical time trial. Tilt in any direction to chart your course.">
+  <title>TiltBoat · TiltGames</title>
+  <link rel="icon" href="tilt.svg">
+  <link rel="stylesheet" href="common.css">
+  <link rel="stylesheet" href="drive.css">
+  <link rel="stylesheet" href="boat.css">
+  <script defer src="assets/boat.js"></script>
+</head>
+<body>
+  <header>
+    <div class="homelink">
+      <a class="round" href="./" aria-label="Game menu" title="Game menu"><svg><use href="art/icons.svg#menu"/></svg></a>
+      <h1>Tilt<span>Boat</span></h1>
+    </div>
+    <div id="tilt" hidden role="img" aria-label="Tilt direction"><span></span></div>
+    <div id="tools">
+      <button class="round" id="audio" aria-label="Mute sound"><svg><use href="art/icons.svg#audio"/></svg></button>
+      <button class="round" id="pause" aria-label="Pause" title="Pause" hidden><svg><use href="art/icons.svg#pause"/></svg></button>
+    </div>
+  </header>
+  <main>
+    <canvas aria-label="Palm Bay. Your gold speedboat stays centered and north is up."></canvas>
+    <canvas id="chart" width="300" height="300" aria-label="Course map"></canvas>
+    <div id="marker" aria-hidden="true"></div>
+    <div id="compass" hidden><svg viewBox="0 0 32 32"><path d="M16 2 29 25 16 20 3 25Z"/></svg><span></span></div>
+    <div id="neutral" hidden></div>
+    <section id="panel" aria-labelledby="title">
+      <div class="course">Palm Bay · 10 gates · ★ −2 s</div>
+      <h2 id="title">Time <span>Trial</span></h2>
+      <p id="goal" role="status">Race through the buoy gates in order.</p>
+      <div id="instructions">
+        <div id="keys">
+          <svg><path d="M3 12h18M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg>
+          <svg><path d="M12 21V3M5 10l7-7 7 7M5 14l7 7 7-7"/></svg> Steer in any direction
+        </div>
+        <p id="input">Use the arrow keys or drag on the water. Release to coast.</p>
+      </div>
+      <button class="primary" id="start" disabled><svg><use href="art/icons.svg#play"/></svg><span>Loading</span></button>
+      <button id="alternate" hidden>Steer by touch</button>
+      <button id="restart" hidden>Restart race</button>
+      <p id="best" hidden></p>
+    </section>
+    <div id="notice" role="status" hidden></div>
+  </main>
+  <footer>
+    <div><small>Gates</small><strong id="gates">0/10</strong></div>
+    <div class="clock"><strong id="time">0:00.00</strong></div>
+    <div class="speed"><strong id="speed">0</strong><small>km/h</small></div>
+  </footer>
+</body>
+</html>

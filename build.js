@@ -11,7 +11,7 @@ for (const [name, path] of Object.entries(fonts)) {
   copyFileSync('node_modules/' + path + '.woff2','assets/' + name + '.woff2')
 }
 const options = {
-  entryPoints:{bowl:'src/main.js',drive:'src/drive.js',menu:'src/menu.js'}, bundle:true, target:'safari16', minify:true,
+  entryPoints:{bowl:'src/main.js',drive:'src/drive.js',boat:'src/boat.js',menu:'src/menu.js'}, bundle:true, target:'safari16', minify:true,
   outdir:'assets', legalComments:'inline'
 }
 if (process.argv.includes('--serve')) {

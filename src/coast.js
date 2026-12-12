@@ -100,7 +100,7 @@ function grass(ctx,w,h) {
   speckle(ctx,w,h,13)
 }
 
-function palm() {
+export function palm() {
   const tree = new Model()
   tree.add(new T.CylinderGeometry(.115,.25,3.6,8).rotateZ(.12),0xae6443, .22,1.76,0)
   for (let i=0; i<13; i++) {
@@ -127,7 +127,7 @@ function palm() {
   return tree.geometry()
 }
 
-function cluster(rock) {
+export function cluster(rock) {
   const model = new Model()
   const colors = rock ? [0x96747e,0xbf8174,0xebaf86] : [0x065359,0x07846b,0x45a73f]
   for (let i=0;i<9;i++) {

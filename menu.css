@@ -28,7 +28,7 @@ body{
 }
 #tools{position:absolute;right:max(3vw,env(safe-area-inset-right));top:calc(24px + var(--inset-top))}
 .round{background:#2b2053bd;border-color:#b392ff59}
-main{text-align:center;width:min(91vw,1050px,130svh)}
+main{text-align:center;width:min(92vw,1250px,174svh)}
 h1,.logo,#choose,.hint{display:flex;align-items:center;justify-content:center}
 h1{
   font:400 min(10.6vw,130px,14svh)/.98 Racing,sans-serif;
@@ -71,7 +71,7 @@ b{font-weight:400}
   transform:skew(-25deg);margin-right:1.1em;
 }
 #choose::after{transform:scaleX(-1) skew(25deg);margin:0 0 0 .85em}
-nav{display:grid;grid-template-columns:1fr 1fr;gap:min(3vw,36px)}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:min(2.6vw,34px)}
 .game{
   --edge:#af7aff;--glow:#8c43ff;--base:#3a1c74;--accent:#ca9fff;--shade:#7433cb;
   container-type:inline-size;
@@ -86,6 +86,8 @@ nav{display:grid;grid-template-columns:1fr 1fr;gap:min(3vw,36px)}
   box-shadow:inset 0 0 0 2px #130932,inset 0 -14px 20px #160c3136;
 }
 .drive .cover{background-position:bottom center}
+.boat{--edge:#81f8e5;--glow:#19c8d5;--base:#104760;--accent:#5df7df;--shade:#108aa1}
+.boat .cover{background-image:url(art/boat.webp);background-position:center;background-size:cover}
 .caption{
   border-radius:0 0 21px 21px;display:flex;align-items:center;justify-content:space-between;
   padding:0 5.3cqw;height:20cqw;
@@ -114,23 +116,29 @@ dialog .primary{width:100%}
   body{padding-top:calc(64px + var(--inset-top));padding-bottom:calc(18px + var(--inset-bottom))}
   #tools{top:calc(14px + var(--inset-top));right:5vw;gap:8px}
   .round{width:39px;height:39px}
-  main{width:min(86vw,43svh,480px)}
+  main{width:min(84vw,calc(36svh - .32 * (var(--inset-top) + var(--inset-bottom))),480px)}
   h1{font-size:min(13vw,7.5svh);margin:0 -10vw}
-  #choose{margin:3svh -15px 2.6svh;font-size:min(3.5vw,1.9svh)}
-  nav{grid-template-columns:100%;gap:3.6svh}
+  #choose{margin:2.2svh -15px 2svh;font-size:min(3.5vw,1.9svh)}
+  nav{grid-template-columns:100%;gap:2.75svh}
   .game{border-radius:18px;padding:2px;box-shadow:0 0 0 3px #140835,0 5px 0 2px var(--base),0 9px 0 1px #11052f,0 16px 25px #07001c96,0 0 24px -6px var(--glow)}
-  .cover{border-radius:16px 16px 0 0}
+  .cover{border-radius:16px 16px 0 0;aspect-ratio:2.65}
+  .bowl .cover{background-position:center 10%}
+  .drive .cover{background-position:center 90%}
   .caption{border-radius:0 0 16px 16px;height:18cqw}
-  .hint{margin:4svh -18px 0;font-size:clamp(13px,1.85svh,17px)}
+  .hint{margin:3.5svh -40px 0;font-size:clamp(13px,1.85svh,17px)}
   .hint svg{height:24px;width:27px;margin-right:6px}
   .mountains{background-size:150% 100%}
   .grid::after{background-size:18vw 100%,100% 44px}
+}
+@media(max-height:615px) and (orientation:portrait){
+  body{padding-block:calc(59px + var(--inset-top)) calc(7px + var(--inset-bottom))}
+  .hint{font-size:12px}
 }
 @media(max-height:525px) and (orientation:landscape){
   body{padding:12px 0}
   #tools{top:12px;gap:6px}
   .round{width:34px;height:34px}
-  main{width:min(72vw,147svh)}
+  main{width:min(89vw,188svh)}
   h1{font-size:14svh}
   #choose{margin:4.2svh 0 3.8svh;font-size:12px}
   .hint{margin-top:7svh;font-size:14px}

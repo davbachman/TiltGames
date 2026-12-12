@@ -2,7 +2,18 @@
 
 [Play TiltGames on GitHub Pages](https://davbachman.github.io/TiltGames/)
 
-Choose **TiltBowl** or **TiltDrive**. Tap the four squares in the top left of either game to return to the selector. Sound settings carry over between games on the same device.
+Choose **TiltBowl**, **TiltDrive** or **TiltBoat**. Tap the four squares in the top left of any game to return to the selector. Sound settings carry over between games on the same device.
+
+## TiltBoat
+
+[Race through Palm Bay](https://davbachman.github.io/TiltGames/boat.html)
+
+1. Tap **Enable tilt** and allow motion access. Check that the gold dot responds, then hold your phone steady and tap **Start race**. The timer starts when you move.
+2. Tilt toward the next gate. The boat stays centered and north stays up. Lean farther for more speed. Level out to coast to a stop. Ease off before tight turns.
+3. Cross the yellow line between the buoys at each of the ten gates in order. Follow the arrow and the map to the next gate. If you miss one, you can turn around and cross it from either side.
+4. Collect gold stars to take two seconds each off your time. Rocks, beaches, docks and other boats slow you down. You can pass under the bridge. Your best time is saved on this device.
+
+Choose **Steer by touch** to drag on the water. On a computer, use the arrow keys, drag with the mouse or slide on a trackpad. Pause with the top-right button or Escape to restart or resume. Resuming sets a fresh neutral angle.
 
 ## TiltDrive
 
@@ -40,7 +51,9 @@ Use a current Node.js release. Run `npm ci`, then `npm start` for a local develo
 
 The Pages workflow runs on pushes to `main`. It tests the code and runs `npm run build` to generate `assets/` before publishing the static site. All runtime assets are local to the site.
 
-The menu and games have separate entry points. Both games use Three.js with an off-axis camera so the road or lane stays aligned with the screen while tilting reveals the sides of the 3D objects. TiltDrive uses a fixed 120 Hz simulation with continuous steering, a small dead zone and a shared centerline for scenery, traffic and collisions.
+The menu and games have separate entry points. All three games use Three.js with an off-axis camera so the playing surface stays aligned with the screen while tilting reveals the sides of the 3D objects. TiltDrive uses a fixed 120 Hz simulation with continuous steering, a small dead zone and a shared centerline for scenery, traffic and collisions.
+
+TiltBoat uses a 120 Hz simulation. The direction and magnitude of the input set a target heading and speed. The course, chart and collision checks use the same positions. Gate crossings are tested along the path between consecutive positions.
 
 The bowling lane is shortened for visibility. Rapier runs at 120 fixed steps per simulated second. Tilt accelerates the ball, while the pins remain on the deck until a collision. A small dead zone filters motion noise. A stalled delivery ends after 20 seconds.
 

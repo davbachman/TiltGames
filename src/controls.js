@@ -5,8 +5,14 @@ function neutralPointer(e) {
   return {id: e.pointerId, left: e.clientX, top: e.clientY, x: 0, z: 0}
 }
 
-function tiltPointer(pointer, e) {
+function tiltPointer(pointer, e, radial) {
   const scale = Math.min(130, window.innerHeight * 0.21)
+  if (radial) {
+    // Keep diagonal headings true regardless of screen shape.
+    pointer.x = (e.clientX - pointer.left) / scale * .34
+    pointer.z = (e.clientY - pointer.top) / scale * .34
+    return
+  }
   pointer.x = clamp((e.clientX - pointer.left) / scale * 0.18, 0.46)
   pointer.z = clamp((e.clientY - pointer.top) / scale * 0.4, 0.62)
 }
@@ -54,7 +60,8 @@ export class Controls {
   x = 0
   z = 0
   active = false
-  constructor(surface) {
+  constructor(surface, {radial=false} = {}) {
+    this.radial = radial
     const arrows = ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown']
     window.addEventListener('keydown', e => {
       if (!this.active || !arrows.includes(e.key)) return
@@ -88,12 +95,12 @@ export class Controls {
     surface.addEventListener('lostpointercapture', release)
     surface.addEventListener('pointermove', e => {
       if (this.stick) {
-        if (this.stick.id === e.pointerId) tiltPointer(this.stick, e)
+        if (this.stick.id === e.pointerId) tiltPointer(this.stick, e, radial)
         return
       }
       if (e.pointerType !== 'mouse' || e.buttons || this.keys.size || this.usingMotion) return
       if (!this.active || !this.pad) this.pad = neutralPointer(e)
-      else tiltPointer(this.pad, e)
+      else tiltPointer(this.pad, e, radial)
     })
     surface.addEventListener('pointerleave', e => {
       if (e.pointerType === 'mouse') this.pad = null
@@ -191,7 +198,8 @@ export class Controls {
     const key = direction => Number(this.keys.has('Arrow' + direction))
     if (!this.zero && this.sensor) this.zero = this.sensor
     const input = this.stick || (this.keys.size ? {
-      x: (key('Right') - key('Left')) * 0.14, z: (key('Down') - key('Up')) * 0.34
+      x: (key('Right') - key('Left')) * (this.radial ? .34 : .14),
+      z: (key('Down') - key('Up')) * .34
     } : this.usingMotion ? this.sensor : this.trackpad)
     const offset = input === this.sensor && this.usingMotion ? this.zero : null
     const follow = 1 - Math.exp(-dt * 15)

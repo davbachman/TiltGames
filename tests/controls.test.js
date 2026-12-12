@@ -32,11 +32,11 @@ test('an optional countdown starts on tap and cannot be restarted by another tap
   assert.equal(release.update(1), 0)
 })
 
-function playfield(t) {
+function playfield(t,options) {
   const surface = new EventTarget()
   globalThis.window = Object.assign(new EventTarget(), {innerHeight: 800})
   t.after(() => { delete globalThis.window })
-  const controls = new Controls(surface)
+  const controls = new Controls(surface,options)
   const pointer = (type, x, y, pointerType = 'mouse') => {
     surface.dispatchEvent(Object.assign(new Event('pointer' + type), {
       clientX:x, clientY:y, pointerId:1, pointerType, isPrimary:true,
@@ -241,4 +241,19 @@ test('missing motion support is distinct from a rejected permission request', as
   await controls.enableMotion({driving:true})
   assert.equal(controls.motionProblem,'error')
   assert.equal(controls.usingMotion,false)
+})
+
+test('radial steering keeps diagonal headings true for keyboard and pointer', t => {
+  const {controls,pointer,release} = playfield(t,{radial:true})
+  release()
+  pointer('move',570,330)
+  controls.update(1)
+  assert.ok(controls.x > .1)
+  assert.equal(controls.x,-controls.z)
+  for (const key of ['ArrowLeft','ArrowDown']) {
+    window.dispatchEvent(Object.assign(new Event('keydown'), {key}))
+  }
+  controls.update(1)
+  assert.ok(controls.x < -.25)
+  assert.equal(controls.x,-controls.z)
 })
