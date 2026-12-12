@@ -8,12 +8,14 @@ Choose **TiltBowl** or **TiltDrive**. Tap the four squares in the top left of ei
 
 [Drive the coastal highway](https://davbachman.github.io/TiltGames/drive.html)
 
-1. Hold your phone face up at a comfortable angle. Tap **Start drive**, allow motion access and hold steady while the game sets your neutral position.
+1. Hold your phone face up at a comfortable angle. Tap **Enable tilt** and allow motion access if asked. Tilt the phone and watch the gold dot move. Hold steady and tap **Start drive** to set your neutral position.
 2. Tilt left or right to steer the red sports car. The farther you tilt, the faster you move sideways. You can drive anywhere across the road, including between lanes.
 3. Lower the far edge to accelerate or tip back to brake. Return to neutral to straighten out and hold your speed. You can steer and adjust your speed together.
 4. Dodge traffic and see how far you can go. The guardrails slow you down. A collision costs one of three hearts and gives you two seconds of protection. The game remembers your best distance on this device.
 
 **Pause** or press Escape to take a break. **Resume** sets a fresh neutral angle. The game also pauses when you switch away.
+
+If motion readings don't arrive, the car waits. **Retry tilt** can request the accelerometer directly. **Drive by touch** lets you drag to drive without granting motion access. Pause to switch controls.
 
 On a laptop, use the arrow keys or move one finger on the trackpad. The ring marks neutral. Move the pointer back to the ring to cruise. You can also drag on the road with a finger or mouse and release to level out.
 

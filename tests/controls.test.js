@@ -168,3 +168,77 @@ test('mouse events cannot disable tilt when starting or resuming a drive', async
   tilt(20,-5)
   assert.ok(controls.x < -.1 && controls.z > .2)
 })
+
+test('drive requests access during the tap and an explicit retry can use DeviceMotion', async t => {
+  const {controls} = playfield(t)
+  const requests = []
+  window.DeviceOrientationEvent = {
+    requestPermission() { requests.push('orientation'); return Promise.resolve('denied') }
+  }
+  window.DeviceMotionEvent = {
+    requestPermission() { requests.push('motion'); return Promise.resolve('granted') }
+  }
+  const first = controls.enableMotion({driving:true})
+  assert.deepEqual(requests,['orientation'])
+  await first
+  assert.equal(controls.motionProblem,'denied')
+  const lean = () => window.dispatchEvent(Object.assign(new Event('devicemotion'),
+    {accelerationIncludingGravity:{x:1,y:2,z:-9.5}}))
+  lean()
+  assert.equal(controls.sensor,null)
+  await controls.enableMotion({driving:true,retry:true})
+  assert.deepEqual(requests,['orientation','motion'])
+  lean()
+  assert.ok(controls.usingMotion)
+  assert.equal(controls.motionProblem,'')
+  await controls.startDrive({touchOnly:true})
+  lean()
+  assert.equal(controls.sensor,null)
+  assert.equal(controls.usingMotion,false)
+  assert.equal(requests.length,2)
+})
+
+test('gravity-only devices support both sign conventions, calibration and landscape', async t => {
+  const {controls} = playfield(t)
+  window.DeviceMotionEvent = {}
+  const sample = (x,y,z) => window.dispatchEvent(Object.assign(new Event('devicemotion'),
+    {accelerationIncludingGravity:{x,y,z}}))
+  for (const sign of [-1,1]) {
+    await controls.enableMotion({driving:true})
+    sample(null,null,null)
+    sample(0,0,0)
+    assert.equal(controls.sensor,null)
+    window.orientation = 0
+    sample(0,0,9.8*sign)
+    await controls.startDrive()
+    sample(-1*sign,-2*sign,9.5*sign)
+    controls.update(1)
+    assert.ok(controls.x > .09 && controls.z < -.19)
+    window.orientation = 90
+    sample(-2*sign,sign,9.5*sign)
+    controls.update(1)
+    assert.ok(controls.x > .09 && controls.z < -.19)
+    controls.disableMotion()
+  }
+})
+
+test('valid orientation readings take priority over accelerometer noise', async t => {
+  const {controls} = playfield(t)
+  window.DeviceOrientationEvent = {}
+  window.DeviceMotionEvent = {}
+  await controls.enableMotion({driving:true})
+  window.dispatchEvent(Object.assign(new Event('deviceorientation'),{beta:20,gamma:-10}))
+  window.dispatchEvent(Object.assign(new Event('devicemotion'),
+    {accelerationIncludingGravity:{x:2,y:0,z:-9.5}}))
+  assert.deepEqual(controls.sensor,gravity(20,-10))
+})
+
+test('missing motion support is distinct from a rejected permission request', async t => {
+  const {controls} = playfield(t)
+  await controls.enableMotion({driving:true})
+  assert.equal(controls.motionProblem,'unavailable')
+  window.DeviceOrientationEvent = {async requestPermission() { throw new Error('No user gesture') }}
+  await controls.enableMotion({driving:true})
+  assert.equal(controls.motionProblem,'error')
+  assert.equal(controls.usingMotion,false)
+})

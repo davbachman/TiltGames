@@ -30,6 +30,8 @@ jobs:
         run: |
           mkdir _site
           cp -R assets art *.html *.css *.svg LICENSE THIRD-PARTY.txt _site/
+          # Keep each page and its scripts together across cached Pages releases.
+          sed -E -i "s#(assets/[a-z]+\.js|[a-z]+\.css|[a-z]+\.html)#\1?v=${GITHUB_SHA}#g" _site/*.html
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site

@@ -17,6 +17,7 @@
       <a class="round" href="./" aria-label="Game menu" title="Game menu"><svg><use href="art/icons.svg#menu"/></svg></a>
       <h1>Tilt<span>Drive</span></h1>
     </div>
+    <div id="tilt" hidden role="img" aria-label="Tilt direction"><span></span></div>
     <div id="tools">
       <button class="round" id="audio" aria-label="Mute sound"><svg><use href="art/icons.svg#audio"/></svg></button>
       <button class="round" id="pause" aria-label="Pause" title="Pause" hidden><svg><use href="art/icons.svg#pause"/></svg></button>
@@ -27,7 +28,7 @@
     <div id="neutral" hidden></div>
     <section id="panel" aria-labelledby="title">
       <h2 id="title">Tilt<span>Drive</span></h2>
-      <p id="goal">Dodge traffic and go the distance.</p>
+      <p id="goal" role="status">Dodge traffic and go the distance.</p>
       <div id="instructions">
         <div id="keys">
           <svg><path d="M3 12h18M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg> Steer
@@ -37,6 +38,7 @@
         <p id="input">Use arrow keys or slide on the trackpad.</p>
       </div>
       <button class="primary" id="start" disabled><svg><use href="art/icons.svg#play"/></svg><span>Loading</span></button>
+      <button id="alternate" hidden>Drive by touch</button>
       <p id="best" hidden></p>
     </section>
     <div id="notice" role="status" hidden></div>

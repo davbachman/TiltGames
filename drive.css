@@ -14,6 +14,13 @@ h1,h2{
   text-transform:uppercase;letter-spacing:-.02em;text-shadow:0 3px #642677;
 }
 h1 span,h2 span{color:var(--gold)}
+#tilt{
+  width:36px;height:36px;border-radius:50%;border:1px solid #8971bb;
+  background:linear-gradient(#8073ac70 0 0) center/1px 100% no-repeat,
+    linear-gradient(#8073ac70 0 0) center/100% 1px no-repeat,#241943;
+  display:grid;place-items:center;
+}
+#tilt span{width:9px;height:9px;border-radius:50%;background:var(--gold);box-shadow:0 0 7px #ffbd32}
 main{position:relative;overflow:hidden;touch-action:none;container-type:size}
 canvas{display:block;width:100%;max-width:278cqh;margin:auto;height:100%;touch-action:none}
 #panel{
@@ -33,6 +40,8 @@ h2{font-size:clamp(36px,6vh,58px);letter-spacing:-.035em}
 #panel #input,#panel #best{font-size:14px;color:var(--muted);margin:10px auto 0;max-width:310px;text-wrap:balance}
 #start{margin:20px 0 5px;min-height:48px;min-width:68%;padding-inline:16px}
 #start svg{width:.89em}
+#alternate{display:block;margin:9px auto -8px;min-height:40px;color:#e5daff;text-decoration:underline;text-underline-offset:4px}
+#panel:has(#alternate:not([hidden])){top:40%}
 #neutral{position:fixed;translate:-50% -50%;pointer-events:none;border-radius:50%;border:2px solid white;width:21px;height:21px;box-shadow:0 0 0 2px #2014369c,inset 0 0 0 2px #2014369c}
 #notice{
   position:absolute;left:50%;top:46%;translate:-50% -50%;font:400 clamp(25px,4vh,42px)/1 Racing,sans-serif;
@@ -71,7 +80,7 @@ i.lost{color:#574571;text-shadow:none}
 @media(orientation:landscape) and (max-height:550px){
   header,footer{height:42px;padding-block:0}
   .round{width:33px;height:33px}
-  #panel{top:50%;width:38%;left:21%}
+  #panel,#panel:has(#alternate:not([hidden])){top:50%;width:38%;left:21%}
   h2{font-size:30px}
   #instructions div{flex-wrap:wrap;font-size:11px;gap:3px}
   #keys svg+svg{margin-left:1px}

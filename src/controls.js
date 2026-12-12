@@ -16,9 +16,15 @@ function tiltPointer(pointer, e) {
 export function gravity(beta, gamma, angle = 0) {
   const x = Math.sin(gamma * radians) * Math.cos(beta * radians)
   const z = Math.sin(beta * radians)
+  return screenAxes(x,z,angle)
+}
+
+function screenAxes(x,z,angle) {
   const c = Math.cos(angle * radians), s = Math.sin(angle * radians)
   return { x: x * c + z * s, z: z * c - x * s }
 }
+
+const screenAngle = () => window.screen?.orientation?.angle ?? window.orientation ?? 0
 
 export class BallRelease {
   remaining = null
@@ -42,6 +48,9 @@ export class Controls {
   pad = null
   releasePointer = ''
   motion = false
+  motionProblem = ''
+  lastOrientation = -Infinity
+  gravitySign = 0
   x = 0
   z = 0
   active = false
@@ -68,9 +77,15 @@ export class Controls {
     })
     // A one-finger trackpad slide is reported as a mouse move with no
     // buttons. Use the release click as level and hold the tilt at rest.
+    const release = e => {
+      if (this.stick?.id === e.pointerId) this.stick = null
+    }
     surface.addEventListener('pointerup', e => {
+      release(e)
       if (e.pointerType === 'mouse' && e.button === 0) this.pad = neutralPointer(e)
     })
+    surface.addEventListener('pointercancel', release)
+    surface.addEventListener('lostpointercapture', release)
     surface.addEventListener('pointermove', e => {
       if (this.stick) {
         if (this.stick.id === e.pointerId) tiltPointer(this.stick, e)
@@ -83,44 +98,76 @@ export class Controls {
     surface.addEventListener('pointerleave', e => {
       if (e.pointerType === 'mouse') this.pad = null
     })
-    surface.addEventListener('lostpointercapture', e => {
-      if (this.stick?.id === e.pointerId) this.stick = null
-    })
   }
 
-  async enableMotion() {
-    const api = window.DeviceOrientationEvent
-    if (!api) return
+  readOrientation = e => {
+    if (!Number.isFinite(e.beta) || !Number.isFinite(e.gamma)) return
+    this.lastOrientation = performance.now()
+    this.sensor = gravity(e.beta, e.gamma, screenAngle())
+  }
+
+  // Some browsers deliver gravity but no usable orientation angles. Prefer
+  // orientation when both streams run, so they never compete for steering.
+  readAcceleration = e => {
+    if (performance.now() - this.lastOrientation < 500) return
+    const a = e.accelerationIncludingGravity
+    if (!a || ![a.x,a.y,a.z].every(Number.isFinite)) return
+    const length = Math.hypot(a.x,a.y,a.z)
+    if (length < 1) return
+    // iOS and Android can report opposite signs with the screen face up.
+    // Keep the initial convention even if the phone tips through vertical.
+    if (!this.gravitySign) this.gravitySign = Math.sign(a.z) || 1
+    const scale = this.gravitySign / length
+    this.sensor = screenAxes(-a.x * scale,a.y * scale,screenAngle())
+  }
+
+  disableMotion() {
+    window.removeEventListener('deviceorientation', this.readOrientation)
+    window.removeEventListener('devicemotion', this.readAcceleration)
+    this.motion = false
+    this.sensor = null
+    this.gravitySign = 0
+    this.lastOrientation = -Infinity
+  }
+
+  async enableMotion({driving=false, retry=false} = {}) {
+    const orientation = window.DeviceOrientationEvent
+    const motion = driving && window.DeviceMotionEvent
+    if (!orientation && !motion) {
+      this.motionProblem = 'unavailable'
+      return
+    }
+    // Request permission synchronously within the tap. Safari normally
+    // shares this grant across both APIs. Only request one per gesture.
+    const api = motion?.requestPermission && (retry || !orientation?.requestPermission)
+      ? motion : orientation
+    this.motionProblem = ''
     try {
-      // iOS requires this request inside the Start Game tap.
-      if (api.requestPermission && await api.requestPermission() !== 'granted') {
+      if (api?.requestPermission && await api.requestPermission() !== 'granted') {
+        this.motionProblem = 'denied'
         return
       }
-      this.motion = true
-      window.addEventListener('deviceorientation', e => {
-        if (!Number.isFinite(e.beta) || !Number.isFinite(e.gamma)) return
-        this.sensor = gravity(e.beta, e.gamma, screen.orientation?.angle ?? window.orientation ?? 0)
-      })
-      if (navigator.maxTouchPoints) {
-        await new Promise(resolve => {
-          const start = performance.now()
-          const timer = setInterval(() => {
-            if (this.sensor || performance.now() - start > 1500) {
-              clearInterval(timer)
-              resolve()
-            }
-          }, 50)
-        })
-      }
     } catch {
-      this.motion = false
+      this.motionProblem = 'error'
+      return
+    }
+    this.motion = true
+    window.addEventListener('deviceorientation', this.readOrientation)
+    if (driving) window.addEventListener('devicemotion', this.readAcceleration)
+    if (navigator.maxTouchPoints) {
+      const until = performance.now() + (driving ? 2400 : 1500)
+      while (!this.sensor && performance.now() < until) {
+        await new Promise(resolve => setTimeout(resolve,50))
+      }
+      if (!this.sensor) this.motionProblem = 'waiting'
     }
   }
 
-  async startDrive() {
+  async startDrive({touchOnly=false} = {}) {
     // A tap on a button can produce a mouse click in Safari. Only bowling
     // uses the pointer that released the ball to select the input source.
-    if (!this.motion) await this.enableMotion()
+    if (touchOnly) this.disableMotion()
+    else if (!this.motion) await this.enableMotion({driving:true})
     this.clear()
     this.releasePointer = ''
     this.zero = this.sensor

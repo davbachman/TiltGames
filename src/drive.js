@@ -18,6 +18,9 @@ try { best = Number(localStorage.getItem(recordKey)) || 0 } catch {}
 let run = new Drive()
 let view, lastTime, accumulator = 0
 let phase = 'ready'
+let touchOnly = false
+let awaitingReading = false
+const dot = $('tilt').querySelector('span')
 
 function stats() {
   const speed = String(run.lives ? Math.round(run.speed) : 0)
@@ -38,15 +41,66 @@ function showBest() {
   $('best').textContent = 'Best distance · ' + best.toLocaleString() + ' m'
 }
 
+function tiltReady() {
+  awaitingReading = false
+  touchOnly = false
+  controls.zero = controls.sensor
+  $('goal').textContent = 'Tilt to move the gold dot. Hold steady when you start.'
+  $('input').textContent = motionTip
+  startLabel.textContent = phase === 'paused' ? 'Resume' : 'Start drive'
+  $('start').onclick = start
+  $('alternate').textContent = 'Drive by touch'
+  $('alternate').onclick = driveByTouch
+}
+
+// Keep the permission tap separate from audio, calibration and the race.
+// The car stays parked until the player can verify the sensor or choose touch.
+async function enableTilt() {
+  awaitingReading = false
+  const retry = Boolean(controls.motionProblem)
+  if (retry) controls.disableMotion()
+  const request = controls.enableMotion({driving:true,retry})
+  $('start').disabled = $('alternate').disabled = true
+  startLabel.textContent = 'Checking tilt'
+  $('goal').textContent = 'Waiting for motion readings…'
+  await request
+  $('start').disabled = $('alternate').disabled = false
+  controls.releasePointer = ''
+  if (controls.usingMotion) return tiltReady()
+
+  awaitingReading = controls.motionProblem === 'waiting'
+  const messages = {
+    unavailable: 'This browser does not offer motion controls.',
+    denied: 'Motion access was denied for this site.',
+    error: 'The browser couldn’t request motion access.',
+    waiting: 'No motion readings yet. Try tilting your device.'
+  }
+  $('goal').textContent = messages[controls.motionProblem]
+  $('input').textContent = controls.motionProblem === 'denied'
+    ? 'Allow motion access for this site in your browser, then retry.'
+    : 'Retry tilt or drag on the road to drive.'
+  startLabel.textContent = 'Retry tilt'
+  $('start').onclick = enableTilt
+  $('alternate').textContent = 'Drive by touch'
+  $('alternate').onclick = driveByTouch
+}
+
+function driveByTouch() {
+  touchOnly = true
+  awaitingReading = false
+  start()
+}
+
 async function start() {
-  const ready = phase === 'ready'
   if (phase === 'loading' || phase === 'playing') return
   if (phase === 'over') run = new Drive()
   phase = 'loading'
   $('start').disabled = true
   startLabel.textContent = 'Getting ready'
+  const prepare = controls.startDrive({touchOnly})
   audio.unlock()
-  await controls.startDrive()
+  await prepare
+  $('start').onclick = start
   $('start').disabled = false
   $('panel').hidden = true
   $('pause').hidden = false
@@ -58,10 +112,6 @@ async function start() {
   accumulator = 0
   if (document.hidden) return pause()
   audio.note(294,.22,.09,0,587,'triangle')
-  if (ready && touch && !controls.usingMotion) {
-    $('notice').textContent = 'Drag to drive'
-    $('notice').hidden = false
-  }
 }
 
 function stop() {
@@ -73,7 +123,11 @@ function stop() {
   $('neutral').hidden = true
   $('panel').hidden = false
   if (controls.usingMotion) $('input').textContent = 'Tilt active. Hold steady to reset your neutral tilt.'
-  else if (touch) $('input').textContent = fallbackTip
+  else if (touch) {
+    $('input').textContent = fallbackTip
+    $('alternate').textContent = 'Enable tilt'
+    $('alternate').onclick = enableTilt
+  }
   showBest()
 }
 
@@ -117,7 +171,7 @@ function play(dt) {
     if (!run.lives) return finish()
     $('notice').textContent = 'Crash!'
     $('notice').hidden = false
-  } else if (run.protection < 1.25 && run.distance > 44) $('notice').hidden = true
+  } else if (run.protection < 1.25) $('notice').hidden = true
   audio.roll(run.onEdge ? 5 : run.speed*.016)
   const origin = controls.trackpad || controls.stick
   $('neutral').hidden = !origin
@@ -130,6 +184,14 @@ function play(dt) {
 function frame(time) {
   const dt = Math.max(0,Math.min(.1,(time-lastTime)/1000))
   lastTime = time
+  if (awaitingReading && controls.usingMotion) tiltReady()
+  $('tilt').hidden = !controls.usingMotion
+  if (controls.usingMotion && controls.zero) {
+    const x = (controls.sensor.x-controls.zero.x)/.186
+    const y = (controls.sensor.z-controls.zero.z)/.28
+    const scale = 12/Math.max(1,Math.hypot(x,y))
+    dot.style.transform = `translate(${x*scale}px,${y*scale}px)`
+  }
   if (phase === 'playing') {
     play(dt)
     view.draw(run,controls)
@@ -154,11 +216,14 @@ try {
   view.draw(run,controls)
   if (touch) {
     $('keys').hidden = true
-    $('goal').textContent = 'Hold steady at a comfortable angle to start.'
+    $('goal').textContent = 'Allow motion access to steer with your device.'
     $('input').textContent = motionTip
+    $('alternate').hidden = false
+    $('alternate').onclick = driveByTouch
+    $('start').onclick = enableTilt
   }
   showBest()
-  startLabel.textContent = 'Start drive'
+  startLabel.textContent = touch ? 'Enable tilt' : 'Start drive'
   $('start').disabled = false
   requestAnimationFrame(frame)
 } catch (error) {
