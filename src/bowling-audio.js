@@ -5,11 +5,12 @@ const random = () => Math.random()*2-1
 const pan = x => Math.max(-.8,Math.min(.8,x*.64))
 
 // Each material vibrates in several inharmonic modes. Each triplet gives
-// frequency (Hz), relative strength and decay time (ms). The ball brings
-// out the low body of the pin, while pin-to-pin hits have a sharper crack.
+// frequency (Hz), relative strength and decay time (ms). Both impacts
+// excite the wooden pin body around 250–550 Hz. Let that knock outlast
+// the brief crack of the coating, with a lower thud under a direct hit.
 const modes = {
-  ball: [[154,.85,23],[328,.6,12],[628,.65,15],[924,1,10],[1410,.72,7],[2210,1.1,5],[4280,.86,3],[6140,.45,1.8]],
-  pin:  [[502,.38,9],[831,.85,12],[1030,.7,9],[1760,.62,6],[2440,1.12,5],[3470,.83,4],[5600,.92,2]],
+  ball: [[138,.82,23],[246,1,18],[369,.86,16],[518,.76,13],[805,.67,8],[1230,.61,5],[1970,.69,4],[3650,.56,2]],
+  pin:  [[253,.72,17],[374,1,15],[531,.88,12],[747,.64,9],[962,.56,7],[1440,.66,5],[2130,.87,4],[3820,.7,2]],
   deck: [[116,.48,30],[238,.8,16],[383,.6,12],[744,.78,9],[1206,.5,6],[2510,.32,4]],
   drop: [[76,1,45],[125,.72,33],[207,.55,23],[315,.48,17],[576,.26,9],[1020,.1,4]],
   gutter: [[142,.56,42],[304,1,36],[524,.75,19],[1130,.5,13],[1610,.38,9],[3230,.32,7]]
@@ -95,12 +96,22 @@ export class BowlingAudio extends Audio {
     for (const [name,bands] of Object.entries(modes)) this.samples[name] = render(ctx,bands)
     this.samples.wood = render(ctx,[[93,.92,12],[172,.96,8],[316,.8,4],[520,.5,2],[1080,.25,1],[2160,.11,.7]],true)
     this.samples.channel = render(ctx,[[125,.6,12],[264,1,10],[519,.65,5],[912,.4,2],[1820,.28,1]],true)
+
+    // Vary the contact noise without changing the underlying pin resonances.
+    // Cycle through the takes so consecutive hits never repeat the same attack.
+    for (const name of ['ball','pin']) {
+      this.samples[name] = [this.samples[name],render(ctx,modes[name]),render(ctx,modes[name])]
+    }
   }
 
   voice(name,x,volume,rate,delay = 0,loop = false) {
     const ctx = this.ctx
     const source = ctx.createBufferSource(), level = ctx.createGain(), position = ctx.createStereoPanner()
-    source.buffer = this.samples[name]
+    const sample = this.samples[name]
+    if (Array.isArray(sample)) {
+      source.buffer = sample.shift()
+      sample.push(source.buffer)
+    } else source.buffer = sample
     source.loop = loop
     source.playbackRate.value = rate
     level.gain.value = volume
@@ -161,7 +172,7 @@ export class BowlingAudio extends Audio {
       simultaneous = time === previous ? simultaneous+1 : 0
       previous = time
       const strength = Math.min(1,Math.sqrt(impulse/6))
-      const level = kind === 'deck' ? .35 : kind === 'pin' ? .61 : .77
+      const level = kind === 'deck' ? .35 : kind === 'pin' ? .56 : .7
       const gain = level*strength / Math.sqrt(1 + simultaneous*.5)
       this.voice(kind,x,gain,.98+.075*random()+.04*strength,time-first+.003*simultaneous)
     }
