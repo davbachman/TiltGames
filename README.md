@@ -4,6 +4,8 @@
 
 Use a tilt-enabled phone or tablet to play. Choose **TiltBowl**, **TiltDrive**, **TiltBoat** or **TiltBubble**. Tap the four squares in the top left of any game to return to the selector. Use the speaker button to mute or enable sound across the menu and all four games. This setting is saved on your device.
 
+To test sound, turn it off and back on with the speaker button. You should hear two rising notes. On iPhone and iPad, raise the media volume while playing. If Safari is still silent, try turning off Silent Mode.
+
 The games synthesize sound effects in the browser. Listen for rolling balls and pin impacts in TiltBowl, engine speed and guardrail scrapes in TiltDrive, the motor and wake in TiltBoat, and water movement and bubble pops in TiltBubble.
 
 Select **Enable tilt** and allow motion access. The game waits for a reading before you can start. If access is blocked, allow motion for this site in your browser and select **Retry tilt**.

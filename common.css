@@ -85,3 +85,11 @@ a{color:inherit;text-decoration:none}
 a.round{display:inline-grid;place-items:center}
 .homelink{display:flex;align-items:center;gap:16px}
 @media(max-width:720px){.homelink{gap:7px}}
+
+.sound-message{
+  position:fixed;z-index:10;top:calc(var(--inset-top) + 76px);left:50%;translate:-50% 0;
+  width:max-content;max-width:90vw;pointer-events:none;text-align:center;
+  background:#211641f5;border:1px solid #ac8deb;border-radius:18px;
+  padding:9px 18px;box-shadow:0 4px 16px #08011988;font-size:15px;font-weight:600;
+}
+.sound-message:empty{display:none}

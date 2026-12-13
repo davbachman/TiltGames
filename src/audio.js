@@ -4,54 +4,119 @@ export class Audio {
   enabled = true
 
   bindButton(button) {
-    const refresh = () => {
-      const label = this.enabled ? 'Mute sound' : 'Enable sound'
-      button.title = label
-      button.setAttribute('aria-label', label)
-      button.querySelector('use').setAttribute('href', 'art/icons.svg#' + (this.enabled ? 'audio' : 'mute'))
-      this.updateOutput()
-    }
+    this.button = button
+    this.message = document.createElement('div')
+    this.message.className = 'sound-message'
+    this.message.setAttribute('role','status')
+    document.body.append(this.message)
+
     const load = () => {
       try { this.enabled = localStorage.getItem('tiltgames-muted') !== 'yes' } catch {}
-      refresh()
+      this.restore()
     }
     load()
-    window.addEventListener('pageshow', load)
-    document.addEventListener('visibilitychange', () => this.updateOutput())
+    window.addEventListener('pageshow',load)
+    window.addEventListener('focus',() => { if (this.blocked) this.restore() })
+    document.addEventListener('visibilitychange',() => this.restore())
     button.onclick = () => {
-      this.enabled = !this.enabled
+      // If Safari interrupted playback, the first tap should retry it.
+      this.enabled = !this.enabled || this.blocked
       try { localStorage.setItem('tiltgames-muted', this.enabled ? 'no' : 'yes') } catch {}
-      refresh()
-      if (this.enabled) { this.unlock(); this.note(659) }
+      this.confirmSound = this.enabled
+      if (this.enabled) {
+        this.unlock()
+      } else {
+        this.refresh()
+        this.notify('Sound off')
+      }
     }
     document.addEventListener('click', e => {
       const item = e.target.closest('button, a')
       // The start button handles motion permission and game audio itself.
-      if (!item || item === button || item.id === 'start') return
+      if (!this.enabled || !item || item === button || item.id === 'start') return
       this.unlock()
       this.note(520,.085,.065,0,820)
     })
   }
 
-  updateOutput() {
-    if (!this.output) return
+  get blocked() {
+    return this.failed || Boolean(this.ctx && this.ctx.state !== 'running')
+  }
+
+  notify(text) {
+    clearTimeout(this.noticeTimer)
+    this.message.textContent = text
+    this.noticeTimer = setTimeout(() => { this.message.textContent = '' },3000)
+  }
+
+  // On iOS the default Web Audio session can follow the ringer switch.
+  // Request media playback while sound is in use, and release it on mute.
+  playback(active) {
+    try {
+      const session = navigator.audioSession
+      if (!session) return
+      if (active && session.type !== 'playback') session.type = 'playback'
+      if (!active && session.type === 'playback') session.type = 'auto'
+    } catch {
+      // Browsers without a writable audio session still support Web Audio.
+    }
+  }
+
+  refresh() {
+    const label = !this.enabled ? 'Enable sound' : this.blocked ? 'Retry sound' : 'Mute sound'
+    this.button.title = label
+    this.button.setAttribute('aria-label',label)
+    const icon = this.enabled && !this.blocked ? 'audio' : 'mute'
+    this.button.querySelector('use').setAttribute('href','art/icons.svg#' + icon)
     const audible = this.enabled && !document.hidden
-    this.output.gain.setTargetAtTime(audible ? 1 : 0,this.ctx.currentTime,.008)
+    if (this.output) this.output.gain.setTargetAtTime(audible ? 1 : 0,this.ctx.currentTime,.008)
+    if (!audible || this.failed) this.playback(false)
+    clearTimeout(this.retryTimer)
+    if (audible && this.ctx && !this.blocked && this.confirmSound) {
+      // Wait for the context to run before the audible speaker check.
+      this.confirmSound = false
+      this.note(523,.29,.15,.035)
+      this.note(784,.3,.15,.16)
+      this.notify('Sound on')
+    }
+    if (audible && this.blocked) {
+      this.retryTimer = setTimeout(() => {
+        this.confirmSound = true
+        this.notify(this.failed ? 'Audio unavailable. Tap the speaker to retry.' : 'Tap the speaker to resume sound.')
+      },900)
+    }
+  }
+
+  restore() {
+    if (this.enabled && !document.hidden && this.ctx) this.unlock()
+    else this.refresh()
   }
 
   unlock() {
-    if (!this.enabled) return
-    const Context = window.AudioContext || window.webkitAudioContext
-    if (!Context) return
-    if (!this.ctx) {
+    if (document.hidden) return
+    if (!this.enabled) {
+      if (!this.muteShown) this.notify('Sound is off. Tap the speaker to turn it on.')
+      this.muteShown = true
+      return
+    }
+    this.playback(true)
+    if (!this.ctx || this.ctx.state === 'closed') {
+      const Context = window.AudioContext || window.webkitAudioContext
       let ctx
-      try { ctx = new Context() } catch { return }
+      try { ctx = new Context() } catch {
+        this.failed = true
+        this.refresh()
+        return
+      }
+      this.failed = false
       this.ctx = ctx
+      this.filter = this.engine = this.volume = this.throttle = null
       this.output = ctx.createGain()
       this.output.connect(ctx.createDynamicsCompressor()).connect(ctx.destination)
-      this.updateOutput()
+      ctx.onstatechange = () => this.refresh()
     }
-    if (this.ctx.state !== 'running') this.ctx.resume().catch(() => {})
+    if (this.ctx.state !== 'running') this.ctx.resume().catch(() => this.refresh())
+    this.refresh()
   }
 
   // Reuse a noise buffer for rolling surfaces, spray and short impacts.
