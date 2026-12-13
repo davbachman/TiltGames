@@ -25,9 +25,15 @@ export class Lane {
     this.world.timestep = DT
     this.world.numSolverIterations = 7
     this.world.maxCcdSubsteps = 3
-    this.world.createCollider(C.cuboid(HALF, 0.08, END).setTranslation(0, -0.08, 0)
+    this.events = new RAPIER.EventQueue(true)
+    this.deck = this.world.createCollider(C.cuboid(HALF, 0.08, END).setTranslation(0, -0.08, 0)
       .setFriction(0.32).setRestitution(0.12))
     this.rack(FULL_RACK)
+  }
+
+  free() {
+    this.events.free()
+    this.world.free()
   }
 
   rack(ids) {
@@ -41,7 +47,9 @@ export class Lane {
       // The flat foot stabilizes the pin. The weighted belly, neck and crown
       // transfer off-center impulses to other pins at different heights.
       const part = (shape, y, mass) => this.world.createCollider(shape.setTranslation(0, y, 0)
-        .setMass(mass).setFriction(0.38).setRestitution(PIN_BOUNCE), body)
+        .setMass(mass).setFriction(0.38).setRestitution(PIN_BOUNCE)
+        .setActiveEvents(RAPIER.ActiveEvents.CONTACT_FORCE_EVENTS)
+        .setContactForceEventThreshold(.4 / DT), body)
       part(C.cylinder(0.036, 0.055 * PIECE_SCALE), 0.036, 0.26)
       part(C.ball(0.111 * PIECE_SCALE), 0.158, 0.91)
       part(C.capsule(0.084, 0.05 * PIECE_SCALE), 0.321, 0.16)
@@ -61,8 +69,24 @@ export class Lane {
     this.finished = false
     this.started = false
     this.hits = new Set()
+    this.contacts = []
     this.speed = 0
     this.lastSpeed = 0
+  }
+
+  // Only pin colliders request events. Distinguish the object that hit
+  // the pin, and ignore the small forces from pins resting on the deck.
+  recordContact = event => {
+    const a = event.collider1(), b = event.collider2()
+    const deck = a === this.deck.handle || b === this.deck.handle
+    const ball = a === this.ballShape.handle || b === this.ballShape.handle
+    const impulse = event.totalForceMagnitude() * DT
+    if (deck && impulse < .6) return
+    const pin = this.world.getCollider(a === this.deck.handle || a === this.ballShape.handle ? b : a)
+    this.contacts.push({
+      kind: deck ? 'deck' : ball ? 'ball' : 'pin',
+      impulse, x:pin.translation().x, time:this.elapsed
+    })
   }
 
   standing() {
@@ -112,7 +136,7 @@ export class Lane {
     }
     const velocity = this.ball.linvel()
     this.ball.setAngvel({x: velocity.z / RADIUS, y: 0, z: -velocity.x / RADIUS}, true)
-    this.world.step()
+    this.world.step(this.events)
 
     this.speed = Math.hypot(velocity.x, velocity.z)
     if (!this.settling) this.lastSpeed = this.speed
@@ -123,9 +147,10 @@ export class Lane {
       if (force > 0.2) {
         this.impact = true
         this.hits.add(id)
-        this.onHit?.(force, id)
       }
     }
+
+    if (this.impact) this.events.drainContactForceEvents(this.recordContact)
 
     if (this.settling || this.impact || p.z < -END - RADIUS || this.elapsed > 20) this.settling += DT
     if (this.settling > 0) {

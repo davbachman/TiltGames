@@ -69,6 +69,8 @@ TiltBoat uses a 120 Hz simulation. The direction and magnitude of the input set 
 
 TiltBubble approximates a shallow water tank at 120 Hz. A spring models film compression around a firm core. Air units determine bubble area and are conserved during splits and merges. Three.js renders the maze into a texture for the bubble refraction pass. The tests replay tilt directions to solve each puzzle.
 
+TiltBowl changes the rumble with ball speed and switches to a hollow rattle in the gutter. Rapier reports the timing, position and impulse of impacts between the ball, pins and wooden deck. Each impact excites a different set of resonances, with a short stereo echo shared across the lane. A mechanical sweep plays between deliveries.
+
 The bowling lane is shortened for visibility. Rapier runs at 120 fixed steps per simulated second. Tilt accelerates the ball, while the pins remain on the deck until a collision. A small dead zone filters motion noise. A stalled delivery ends after 20 seconds.
 
 Third-party software and font licenses are in [THIRD-PARTY.txt](THIRD-PARTY.txt).

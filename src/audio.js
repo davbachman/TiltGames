@@ -119,7 +119,7 @@ export class Audio {
     this.refresh()
   }
 
-  // Reuse a noise buffer for rolling surfaces, spray and short impacts.
+  // Reuse a noise buffer for road noise, spray and short impacts.
   noise() {
     const ctx = this.ctx
     if (!this.buffer) {
@@ -151,10 +151,6 @@ export class Audio {
   stop() {
     if (this.volume) this.volume.gain.setTargetAtTime(0,this.ctx.currentTime,.015)
     if (this.throttle) this.throttle.gain.setTargetAtTime(0,this.ctx.currentTime,.015)
-  }
-
-  roll(speed) {
-    this.surface(100 + speed * 75, Math.min(.38,speed * .085))
   }
 
   motor(speed,boat = false) {
@@ -201,14 +197,6 @@ export class Audio {
     osc.connect(amp).connect(this.output)
     osc.start(time)
     osc.stop(time+duration+.01)
-  }
-
-  pin(force, id) {
-    const level = Math.min(.25, .06 * force)
-    this.impact(3400,level,.09)
-    this.note(610+29*id, .096, level, 0, 170, 'triangle')
-    this.note(1460+id*80, .063, level*.62, .009, 620, 'triangle')
-    this.note(230, .135, level, .01, 72)
   }
 
   turn(player) {

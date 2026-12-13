@@ -3,11 +3,11 @@ import {requireTilt} from './tilt.js'
 import {BallRelease, Controls} from './controls.js'
 import {initPhysics, Lane, FULL_RACK, DT} from './physics.js'
 import {View} from './view.js'
-import {Audio} from './audio.js'
+import {BowlingAudio} from './bowling-audio.js'
 
 const $ = id => document.getElementById(id)
 const controls = new Controls()
-const audio = new Audio()
+const audio = new BowlingAudio()
 let match = new Match()
 let lane, view, release
 let phase = 'idle', remaining, outcome
@@ -189,8 +189,6 @@ function updateRelease(dt) {
   phase = 'playing'
   controls.sync()
   announce('')
-  audio.impact(410,.55,.22)
-  audio.note(880,.18,.05)
   status('Tilt forward to roll')
 }
 
@@ -207,10 +205,9 @@ function resolveRoll() {
   announce(label,outcome.mark ? 'win' : '')
   status(match.finished ? 'Game over' : outcome.handoff ? 'Player ' + (match.active+1) + ' next' :
     game.ball === 1 ? 'Frame complete' : 'Ball ' + game.ball + ' next')
-  if (outcome.mark) audio.celebrate()
-  else audio.note(count ? 392 : 196,.24,.1,0,count ? 523 : 98)
   outcome.time = 0
   audio.stop()
+  if (!match.finished) audio.pinsetter()
 }
 
 function play(dt) {
@@ -222,14 +219,15 @@ function play(dt) {
     accumulator -= DT
   }
   if (lane.started && !wasMoving) {
+    audio.release()
     status('Rolling')
   }
   if (lane.gutter && !inGutter) {
     status('In the gutter')
-    audio.note(150,.32,.21,0,56,'triangle')
+    audio.gutter(lane.gutter)
   }
   if (lane.started) {
-    audio.roll(lane.settling ? 0 : lane.speed)
+    audio.roll(lane)
     view.dirty = true
   }
   if (lane.finished) resolveRoll()
@@ -270,7 +268,7 @@ function frame(time) {
 }
 
 function pause() {
-  audio.stop()
+  audio.pause()
 }
 function resume() {
   if (document.hidden || document.querySelector('dialog[open]')) return
@@ -322,7 +320,6 @@ async function init() {
   await initPhysics()
   view = new View($('scene'))
   lane = new Lane()
-  lane.onHit = (force,id) => audio.pin(force,id)
   view.draw(lane,controls)
   requireTilt(controls, $('tip').querySelector('span'), () => {
     setup(match.players.length)
