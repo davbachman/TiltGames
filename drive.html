@@ -25,20 +25,11 @@
   </header>
   <main>
     <canvas aria-label="Coastal highway with your red sports car near the bottom"></canvas>
-    <div id="neutral" hidden></div>
     <section id="panel" aria-labelledby="title">
       <h2 id="title">Tilt<span>Drive</span></h2>
-      <p id="goal" role="status">Dodge traffic and go the distance.</p>
-      <div id="instructions">
-        <div id="keys">
-          <svg><path d="M3 12h18M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg> Steer
-          <svg><path d="M12 21V3M5 10l7-7 7 7"/></svg> Accelerate
-          <svg><path d="M12 3v18M5 14l7 7 7-7"/></svg> Brake
-        </div>
-        <p id="input">Use arrow keys or slide on the trackpad.</p>
-      </div>
+      <p id="goal" role="status">Use a tilt-enabled phone or tablet to play.</p>
+      <p id="input">Tilt left or right to steer. Tip forward to accelerate or back to brake.</p>
       <button class="primary" id="start" disabled><svg><use href="art/icons.svg#play"/></svg><span>Loading</span></button>
-      <button id="alternate" hidden>Drive by touch</button>
       <p id="best" hidden></p>
     </section>
     <div id="notice" role="status" hidden></div>

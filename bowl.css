@@ -39,7 +39,6 @@ h1 span span{color:var(--gold)}
   border:1px solid #a184ef52;
   background:linear-gradient(#392761,#2a1f4b);
   font-size:15px;font-weight:600;
-  touch-action:none;
   box-shadow:inset 0 1px 0 #ffffff12,0 3px 0 #0d0820;
 }
 #tab svg{width:19px;color:#d4bcff}
@@ -47,17 +46,11 @@ h1 span span{color:var(--gold)}
 #playfield {
   container-type:size;
   --lane-width:min(88vw, (100cqh - var(--extra)) * .451);
-  touch-action:none;min-height:0;min-width:0;
+  min-height:0;min-width:0;
   display:flex;align-items:center;justify-content:center;
   gap:clamp(24px,5vw,88px);
   padding-top:clamp(14px,2.6vh,32px);
   position:relative;
-}
-#app:has(#release:not([hidden])) #playfield{cursor:pointer}
-#neutral {
-  position:absolute;translate:-50% -50%;pointer-events:none;
-  width:18px;height:18px;border-radius:50%;border:2px solid #fff;
-  box-shadow:0 0 0 2px #401951cf,inset 0 0 0 2px #401951cf;
 }
 #lane {
   height:100%;max-height:calc(195vw + var(--extra));width:var(--lane-width);position:relative;
@@ -134,26 +127,16 @@ h1 span span{color:var(--gold)}
   display:flex;flex-direction:column;align-items:center;justify-content:center;
   gap:10px;
 }
-#release {
-  position:absolute;top:44%;left:50%;translate:-50% -50%;
-  padding:0 16px;min-width:min(82%,260px);min-height:clamp(44px,6vh,60px);
-  border-radius:15px;white-space:nowrap;
-  border:2px solid #401951;box-shadow:inset 0 2px 0 #fff7ab,0 4px #49194e,0 7px 12px #21072e69;
-  font-size:clamp(18px,2.75vh,27px);
-}
-#release svg{width:1em}
 #console .primary {min-width:min(84vw,310px);min-height:clamp(44px,5.7vh,59px)}
 #console .primary svg{width:.93em}
 .primary:active{box-shadow:0 2px 0 #d77b19}
-#tip {display:flex;align-items:center;gap:7px;color:#c7bce0;font-size:15px;text-align:center;padding:0 10px}
+#tip {display:flex;align-items:center;gap:7px;color:#c7bce0;font-size:15px;text-align:center;text-wrap:balance;padding:0 10px}
 .in-game #status:not([hidden]) + #tip{display:none}
 #tip svg{width:18px;height:20px;color:#c4a1ff;flex-shrink:0}
 #status{color:var(--gold);font:400 clamp(19px,2.8vh,25px)/1 Racing,sans-serif;text-transform:uppercase}
 .option{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;margin:0 0 16px;border-top:1px solid var(--line);padding-top:10px}
 .option input{width:20px;height:20px;margin:0;accent-color:var(--gold)}
 #guide .primary{width:100%}
-@media(pointer:fine){.motion-help{display:none}}
-@media not all and (pointer:fine){.pad-help{display:none}}
 .secondary {
   border:1px solid #957fc169;background:#4434689e;color:white;
   padding:10px 16px;gap:8px;border-radius:12px;font-weight:600;font-size:15px;min-height:44px;
@@ -175,7 +158,6 @@ h1 span span{color:var(--gold)}
 .frame strong{display:block;font:700 25px/1.4 Barlow,sans-serif;height:36px}
 #score-value{font:700 40px/1 Barlow,sans-serif;color:var(--gold);margin-right:5px}
 .sheet-foot .label{display:inline}
-.handle{width:44px;height:4px;background:#bcb1e180;border-radius:10px;margin:20px auto -11px}
 
 @media(max-width:960px){
   #playfield{gap:3.4vw}
@@ -248,15 +230,16 @@ h1 span span{color:var(--gold)}
   #diagram{margin:12px 0 0}
   #console{position:absolute;right:calc(50% - 22.55dvh - 6vw - 121px);bottom:6%;width:135px;padding:0}
   #console .primary{min-width:0;width:100%;min-height:38px;padding:0 12px;font-size:16px;gap:2px}
-  #release{padding:0 10px;gap:4px;font-size:16px;min-height:38px}
-  #tip{display:none}
+  #app:not(.in-game) .deck{visibility:hidden}
+  #app:not(.in-game) #console{top:44px;bottom:0;gap:16px}
+  #tip{flex-direction:column;order:-1;padding:0;color:white;font-size:14px;text-wrap:balance}
+  #tip svg{width:26px;height:30px}
   #status{text-align:center;font-size:18px}
   .stats{position:static;transform:none;display:block;height:auto}
   .stats>div{display:block}
   .stats>div+div{border:0;padding:6px 0 0;margin:6px 0 0;border-top:1px solid var(--line)}
   #announce{font-size:29px}
 }
-#sheet .handle{touch-action:none}
 @media (orientation:portrait) and (max-width:720px), (max-aspect-ratio:69/100) {
   .deck.partial {
     position:absolute;display:block;padding:0;background:none;box-shadow:none;border:0;

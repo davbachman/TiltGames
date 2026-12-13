@@ -21,10 +21,7 @@ function announce(run,text) {
 
 mountRace({
   Run:Regatta, View:BoatView, step:STEP, fullTilt:FULL_TILT,
-  startLabel:'Start race', touchLabel:'Steer by touch', againLabel:'Race again',
-  permissionTip:'Allow motion access to steer through the gates.',
-  motionTip:'Tilt toward the next gate. Lean farther to speed up. Level out to coast.',
-  fallbackTip:'Drag in any direction to steer. Release to coast.',
+  startLabel:'Start race', againLabel:'Race again',
   recordKey:'tiltboat-palm-bay-best', bestLabel:'Best time', scoreLabel:'Time',
   pauseLabel:run => `${run.cleared} of ${gates.length} gates · ${clock(run.time)}`,
   format:clock, score:run => run.time, improved:(score,best) => score < best,

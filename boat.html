@@ -29,20 +29,12 @@
     <canvas id="chart" width="300" height="300" aria-label="Course map"></canvas>
     <div id="marker" aria-hidden="true"></div>
     <div id="compass" hidden><svg viewBox="0 0 32 32"><path d="M16 2 29 25 16 20 3 25Z"/></svg><span></span></div>
-    <div id="neutral" hidden></div>
     <section id="panel" aria-labelledby="title">
       <div class="course">Palm Bay · 10 gates · ★ −2 s</div>
       <h2 id="title">Time <span>Trial</span></h2>
-      <p id="goal" role="status">Race through the buoy gates in order.</p>
-      <div id="instructions">
-        <div id="keys">
-          <svg><path d="M3 12h18M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg>
-          <svg><path d="M12 21V3M5 10l7-7 7 7M5 14l7 7 7-7"/></svg> Steer in any direction
-        </div>
-        <p id="input">Use the arrow keys or drag on the water. Release to coast.</p>
-      </div>
+      <p id="goal" role="status">Use a tilt-enabled phone or tablet to play.</p>
+      <p id="input">Tilt toward the next gate. Lean farther to speed up. Level out to coast.</p>
       <button class="primary" id="start" disabled><svg><use href="art/icons.svg#play"/></svg><span>Loading</span></button>
-      <button id="alternate" hidden>Steer by touch</button>
       <button id="restart" hidden>Restart race</button>
       <p id="best" hidden></p>
     </section>

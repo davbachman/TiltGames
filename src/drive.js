@@ -8,10 +8,7 @@ let lives
 
 mountRace({
   Run:Drive, View:DriveView, step:STEP,
-  startLabel:'Start drive', touchLabel:'Drive by touch', againLabel:'Drive again',
-  permissionTip:'Allow motion access to steer with your device.',
-  motionTip:'Tilt left or right to steer. Tip forward to accelerate or back to brake.',
-  fallbackTip:'Drag on the road to steer, speed up or brake.',
+  startLabel:'Start drive', againLabel:'Drive again',
   recordKey:'tiltdrive-best', bestLabel:'Best distance', scoreLabel:'Distance',
   pauseLabel:run => 'Distance · ' + distance(Math.floor(run.distance)),
   format:distance, score:run => Math.floor(run.distance), improved:(score,best) => score > best,

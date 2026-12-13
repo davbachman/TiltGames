@@ -110,8 +110,7 @@ nav{display:grid;grid-template-columns:repeat(4,1fr);gap:min(2vw,30px)}
 @media(hover:hover){.game:hover{transform:translateY(-6px);filter:brightness(1.1)}}
 .game:active{transform:translateY(4px)}
 .hint{margin-top:clamp(42px,7svh,82px);font-size:17px;color:#eae1ff;text-shadow:0 2px 4px #11072e,0 0 9px #100829}
-.hint svg{width:32px;height:28px;margin-right:10px;color:#ddcaff}
-.hint span{margin-left:.26em}
+.hint svg{flex:none;width:32px;height:28px;margin-right:10px;color:#ddcaff}
 dialog strong{display:block;color:#fff;font-size:18px}
 dialog .primary{width:100%}
 @media(max-aspect-ratio:6/5) and (min-height:526px), (orientation:portrait){

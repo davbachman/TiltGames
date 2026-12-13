@@ -48,7 +48,7 @@ export const puzzles = [
     walls:[[6,10,6,4.6],[3.3,7,8.7,7],[4,16,4,13],[8,16,8,13]]
   },
   {
-    name:'Pearl Lock', hint:'Touch the mint diamond to open the matching gate. It stays open.',
+    name:'Pearl Lock', hint:'Float over the mint diamond to open the matching gate. It stays open.',
     start:[2,14,3], goal:[10,2,4], pockets:[[10,14]],
     lock:[4,4.5,8,4.5], pads:[[1.85,6.35]],
     currents:[[6,7,2.8,4,0,1]],

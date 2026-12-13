@@ -27,7 +27,6 @@
   <main>
     <div id="tank">
       <canvas aria-label="Water maze. Bring a bubble with enough air to the gold star ring."></canvas>
-      <div id="neutral" hidden></div>
       <div id="notice" role="status" hidden></div>
     </div>
     <section id="panel" aria-labelledby="title">
@@ -38,10 +37,10 @@
       <h2 id="title">TiltBubble</h2>
       <p id="hint"></p>
       <div id="setup">
-        <p id="tip" role="status"></p>
+        <p id="tip" role="status">Use a tilt-enabled phone or tablet to play.</p>
         <div class="actions">
           <button class="primary" id="start" disabled><svg><use href="art/icons.svg#play"/></svg><span>Loading</span></button>
-          <button id="alternate" hidden>Use touch</button>
+          <button id="browse" hidden>Puzzles</button>
         </div>
       </div>
     </section>
@@ -57,7 +56,7 @@
       <button>Deep Reef <small>09–16</small></button>
     </div>
     <div id="levels"></div>
-    <p>Raise an edge, drag or use arrow keys. The air meter shows the biggest bubble. Cover all mint diamonds at once to unlock a gate.</p>
+    <p>Raise an edge to float toward it. The air meter shows the biggest bubble. Cover all mint diamonds at once to unlock a gate.</p>
   </dialog>
 </body>
 </html>

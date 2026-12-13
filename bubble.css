@@ -28,7 +28,6 @@ main{
   display:grid;place-items:center;touch-action:none;
 }
 canvas{position:absolute;inset:0;display:block;width:100%;height:100%;min-width:0;min-height:0;touch-action:none;filter:drop-shadow(0 9px 12px #070f4599)}
-#neutral{position:fixed;translate:-50% -50%;pointer-events:none;border-radius:50%;border:2px solid white;width:21px;height:21px;box-shadow:0 0 0 2px #2014369c,inset 0 0 0 2px #2014369c}
 #notice{
   pointer-events:none;position:absolute;top:15%;left:50%;translate:-50% -50%;
   color:white;white-space:nowrap;paint-order:stroke fill;-webkit-text-stroke:5px #352050;
@@ -55,7 +54,7 @@ canvas{position:absolute;inset:0;display:block;width:100%;height:100%;min-width:
 #tip{font-size:clamp(14px,1.1vw,17px);color:#cec8ff;margin:19px 0 0;padding-top:16px;border-top:1px solid #b898ff52}
 .actions{flex-wrap:wrap;margin-top:23px;gap:12px;justify-content:center}
 #start{width:100%;min-height:48px;padding:0 10px;margin-bottom:6px;font-size:clamp(20px,2vw,27px)}
-#alternate{font-size:15px;color:#f9ddff;min-height:33px;text-decoration:underline;text-underline-offset:4px}
+#browse{font-size:15px;color:#f9ddff;min-height:33px;text-decoration:underline;text-underline-offset:4px}
 #progress{margin:10px 0 16px}
 #sets{display:flex;gap:4px;margin-bottom:12px;border-radius:15px;padding:4px;background:#130d34}
 #sets button{flex:1;flex-direction:column;min-height:48px;font-size:15px;font-weight:650;color:var(--muted);border-radius:12px}
@@ -83,7 +82,7 @@ dialog p:last-child{margin-bottom:0}
   #tip{padding-top:0;border:0;margin-top:5px;color:#d4c7ff}
   .actions{margin-top:12px;gap:10px;flex-wrap:nowrap}
   #start{min-height:42px;font-size:20px;flex:1;border-radius:14px}
-  #alternate{font-size:14px;min-width:28%;min-height:40px}
+  #browse{font-size:14px;min-width:28%;min-height:40px}
   #pips i{width:10px;height:10px}
   #air{font-size:14px}
 }
@@ -105,7 +104,7 @@ dialog p:last-child{margin-bottom:0}
   #tip{padding:0;margin:6px 0 0;border:0}
   .actions{margin-top:10px;flex-wrap:nowrap}
   #start{min-height:36px;flex:1;font-size:17px;border-radius:12px}
-  #alternate{font-size:13px}
+  #browse{font-size:13px}
   #pips{display:none}
 }
 @media (max-width:350px){

@@ -1,26 +1,21 @@
 import {Game} from './scoring.js'
+import {requireTilt} from './tilt.js'
 import {BallRelease, Controls} from './controls.js'
 import {initPhysics, Lane, FULL_RACK, DT} from './physics.js'
 import {View} from './view.js'
 import {Audio} from './audio.js'
 
 const $ = id => document.getElementById(id)
-const controls = new Controls($('playfield'))
+const controls = new Controls()
 const audio = new Audio()
-const touch = navigator.maxTouchPoints > 0
-const trackpadTip = 'Slide one finger up on the trackpad to roll, sideways to steer'
-const fallbackTip = !touch || matchMedia('(any-pointer: fine)').matches
-  ? trackpadTip : 'Drag up and hold to roll. Drag sideways to steer.'
 let game = new Game()
 let lane, view, release
 let phase = 'idle', remaining, outcome
 let lastTime, accumulator = 0
 let lastX = 0, lastZ = 0
-let lastOrigin = null
 
-function tip(text, mobile = false) {
+function tip(text) {
   $('tip').querySelector('span').textContent = text
-  $('tip').querySelector('svg').style.display = mobile ? '' : 'none'
 }
 function status(text) {
   $('status').hidden = !text
@@ -63,7 +58,7 @@ function fillSheet() {
     $('frames').append(cell)
   })
   $('score-value').textContent = game.score
-  $('new').hidden = phase === 'idle' || phase === 'loading'
+  $('new').hidden = phase === 'idle'
 }
 
 function setBall() {
@@ -75,63 +70,44 @@ function setBall() {
   phase = 'waiting'
   accumulator = 0
   announce('')
-  status('')
-  controls.active = false
-  controls.clear()
   controls.sync()
-  $('release').hidden = false
-  tip(controls.usingMotion ? 'Tilt forward to roll, sideways to steer' : fallbackTip, controls.usingMotion)
+  status('Level your device')
   lastTime = performance.now()
 }
-async function start() {
+
+function start() {
+  if (!controls.sensor) return
   $('start').hidden = true
   $('app').classList.add('in-game')
-  if (phase === 'idle') {
-    phase = 'loading'
-    status('Getting ready')
-    audio.unlock()
-    await controls.enableMotion()
-  }
+  audio.unlock()
   game = new Game()
   outcome = {reset:true}
   setBall()
 }
-$('start').onclick = start
-
-function tapToRoll() {
-  if (phase !== 'waiting' || $('release').hidden || document.hidden || document.querySelector('dialog[open]')) return
-  release.tap($('countdown').checked)
-  $('release').hidden = true
-  lastTime = performance.now()
-  updateRelease(0)
-}
-$('playfield').onclick = tapToRoll
 
 function updateRelease(dt) {
-  const count = release.update(dt)
-  if (count === null) return
-  const sensor = controls.usingMotion
+  const armed = release.armed
+  const count = release.update(dt, controls.z, $('countdown').checked)
+  if (count === null) {
+    if (!armed && release.armed) status('Tilt forward to roll')
+    return
+  }
   if (count > 0) {
     if ($('announce').textContent === String(count)) return
     audio.note(493,.13)
     announce(String(count),'count')
     status('Get ready')
-    tip(sensor ? 'Tilt toward the pins to roll' : fallbackTip,sensor)
     return
   }
   phase = 'playing'
   controls.sync()
-  controls.active = true
   announce('')
   audio.note(880,.26)
-  status(sensor ? 'Tilt to roll' : 'Ready to roll')
-  tip(sensor ? 'Lower the far edge to send the ball forward' : fallbackTip,sensor)
+  status('Tilt forward to roll')
 }
 
 function resolveRoll() {
   phase = 'result'
-  controls.active = false
-  controls.clear()
   remaining = lane.standing()
   const count = lane.pins.length - remaining.length
   diagram(remaining)
@@ -141,7 +117,6 @@ function resolveRoll() {
     lane.gutter ? 'Gutter!' : count + (count === 1 ? ' pin' : ' pins')
   announce(label,outcome.mark ? 'win' : '')
   status(game.finished ? 'Game over' : game.ball === 1 ? 'Frame complete' : 'Ball ' + game.ball + ' next')
-  tip(game.finished ? 'Final score · ' + game.score : 'Tap to roll when the next ball appears')
   if (outcome.mark) audio.celebrate()
   else audio.note(count ? 392 : 196,.24,.1,0,count ? 523 : 98)
   outcome.time = 0
@@ -158,11 +133,9 @@ function play(dt) {
   }
   if (lane.started && !wasMoving) {
     status('Rolling')
-    tip(controls.usingMotion ? 'Tilt left or right to steer' : 'Steer left or right to curve the ball')
   }
   if (lane.gutter && !inGutter) {
     status('In the gutter')
-    tip('The next ball will wait for your tap')
     audio.note(150,.32,.21,0,56,'triangle')
   }
   if (lane.started) {
@@ -188,22 +161,13 @@ function frame(time) {
           announce('')
           status('')
           $('app').classList.remove('in-game')
+          tip('Final score · ' + game.score)
           $('start').hidden = false
           $('start').querySelector('span').textContent = 'Play again'
           showDialog('sheet')
         }
       }
     }
-  }
-  const origin = controls.trackpad
-  if (origin !== lastOrigin) {
-    const ring = $('neutral')
-    ring.hidden = !origin
-    if (origin) {
-      ring.style.left = origin.left + 'px'
-      ring.style.top = origin.top + 'px'
-    }
-    lastOrigin = origin
   }
   if (view.dirty || Math.abs(lastX-controls.x) + Math.abs(lastZ-controls.z) > .0008) {
     view.draw(lane,controls)
@@ -214,14 +178,11 @@ function frame(time) {
 }
 
 function pause() {
-  controls.active = false
-  controls.clear()
   audio.roll(0)
 }
 function resume() {
   if (document.hidden || document.querySelector('dialog[open]')) return
   if (phase === 'waiting') controls.sync()
-  controls.active = phase === 'playing'
   lastTime = performance.now()
 }
 document.addEventListener('visibilitychange', () => document.hidden ? pause() : resume())
@@ -253,34 +214,24 @@ for (const dialog of document.querySelectorAll('dialog')) {
       (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom))) dialog.close()
   }
 }
-function swipe(el, direction, action) {
-  let startY
-  el.addEventListener('pointerdown', e => {
-    startY = e.clientY
-    if (el === $('tab')) el.setPointerCapture(e.pointerId)
-  })
-  el.addEventListener('pointerup', e => {
-    if ((e.clientY - startY) * direction > 28) action()
-  })
-}
-swipe($('tab'),1,() => { if (!$('sheet').open) showDialog('sheet') })
-swipe($('sheet'),-1,() => $('sheet').close())
 audio.bindButton($('audio'))
 
 async function init() {
-  if (!touch) tip(trackpadTip)
   await initPhysics()
   view = new View($('scene'))
   lane = new Lane()
   lane.onHit = (force,id) => audio.pin(force,id)
   view.draw(lane,controls)
-  $('start').querySelector('span').textContent = 'Start game'
-  $('start').disabled = false
+  requireTilt(controls, $('tip').querySelector('span'), () => {
+    tip('Level your device, then tilt forward to roll.')
+    $('start').querySelector('span').textContent = 'Start game'
+    $('start').onclick = start
+  })
   requestAnimationFrame(frame)
 }
 init().catch(error => {
   console.error(error)
   $('start').hidden = true
   status('Unable to load')
-  tip('Reload in a browser with WebGL 2 enabled.')
+  tip('Use a tilt-enabled phone or tablet with WebGL 2 to play.')
 })

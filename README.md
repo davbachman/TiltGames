@@ -2,7 +2,9 @@
 
 [Play TiltGames on GitHub Pages](https://davbachman.github.io/TiltGames/)
 
-Choose **TiltBowl**, **TiltDrive**, **TiltBoat** or **TiltBubble**. Tap the four squares in the top left of any game to return to the selector. Sound settings carry over between games on the same device.
+Use a tilt-enabled phone or tablet to play. Choose **TiltBowl**, **TiltDrive**, **TiltBoat** or **TiltBubble**. Tap the four squares in the top left of any game to return to the selector. Sound settings carry over between games on the same device.
+
+Select **Enable tilt** and allow motion access. The game waits for a reading before you can start. If access is blocked, allow motion for this site in your browser and select **Retry tilt**.
 
 ## TiltBubble
 
@@ -12,9 +14,9 @@ Choose **TiltBowl**, **TiltDrive**, **TiltBoat** or **TiltBubble**. Tap the four
 2. Collect smaller air pockets and bring one bubble with enough air to the gold ring. The meter shows the air in your largest bubble and how much the ring needs. There is no timer.
 3. Hold a tilt to squeeze through narrow gaps. A pink grate splits a large bubble. The pieces respond to the same tilt, so use walls to bring them back together.
 4. Watch for currents, a moving gate, a spinning paddle and a whirlpool. The vent in Breathing Room releases more air after you collect a bubble.
-5. In **Deep Reef** (puzzles 9–16), touch a mint diamond to open its matching gate. If there are two diamonds, use the split bubbles to cover both at once. The gate stays open until you restart.
+5. In **Deep Reef** (puzzles 9–16), float over a mint diamond to open its matching gate. If there are two diamonds, use the split bubbles to cover both at once. The gate stays open until you restart.
 
-**Use touch** lets you drag in the direction you want to move. You can also use the arrow keys or a trackpad. Use the circular arrow to restart or pause and resume to set a new neutral angle. Tap the puzzle number to choose any maze in **Shallows** or **Deep Reef**. Your selection and solved puzzles are saved on this device.
+Use the circular arrow to restart or pause and resume to set a new neutral angle. Tap the puzzle number to choose any maze in **Shallows** or **Deep Reef**. Your selection and solved puzzles are saved on this device.
 
 ## TiltBoat
 
@@ -25,7 +27,7 @@ Choose **TiltBowl**, **TiltDrive**, **TiltBoat** or **TiltBubble**. Tap the four
 3. Cross the yellow line between the buoys at each of the ten gates in order. Follow the arrow and the map to the next gate. If you miss one, you can turn around and cross it from either side.
 4. Collect gold stars to take two seconds each off your time. Rocks, beaches, docks and other boats slow you down. You can pass under the bridge. Your best time is saved on this device.
 
-Choose **Steer by touch** to drag on the water. On a computer, use the arrow keys, drag with the mouse or slide on a trackpad. Pause with the top-right button or Escape to restart or resume. Resuming sets a fresh neutral angle.
+Pause with the top-right button or Escape to restart or resume. Resuming sets a fresh neutral angle.
 
 ## TiltDrive
 
@@ -38,24 +40,16 @@ Choose **Steer by touch** to drag on the water. On a computer, use the arrow key
 
 **Pause** or press Escape to take a break. **Resume** sets a fresh neutral angle. The game also pauses when you switch away.
 
-If motion readings don't arrive, the car waits. **Retry tilt** can request the accelerometer directly. **Drive by touch** lets you drag to drive without granting motion access. Pause to switch controls.
-
-On a laptop, use the arrow keys or move one finger on the trackpad. The ring marks neutral. Move the pointer back to the ring to cruise. You can also drag on the road with a finger or mouse and release to level out.
-
 ## TiltBowl
 
 [Play ten-pin bowling](https://davbachman.github.io/TiltGames/bowl.html)
 
-1. Open the game in Safari, tap **Start game** and allow motion access. Hold the screen face up with the bottom edge toward you.
-2. Tap the lane or its **Tap to roll** overlay to release each ball. You can already be tilted when you tap. For a short delay, turn on the optional 3–2–1 countdown in **How to play**. Tilting never resets it.
-3. Lower the far edge. Holding a tilt accelerates the ball. Leaning further increases that acceleration. Tilt a little left or right to steer, or tip back to slow down.
-4. Tap or pull down **Score** for the score sheet. A strike awards the next two rolls as a bonus. A spare awards one. Totals stay blank until those rolls are known.
+1. Select **Enable tilt**, allow motion access and select **Start game**. Hold the screen face up with the bottom edge toward you.
+2. Level your device before each ball, then lower the far edge to roll. A held tilt won’t start the next ball. For a short delay, turn on the optional 3–2–1 countdown in **How to play**.
+3. Lean farther forward to accelerate. Tilt a little left or right to steer, or tip back to slow down.
+4. Open **Score** for the score sheet. A strike awards the next two rolls as a bonus. A spare awards one. Totals stay blank until those rolls are known.
 
-**On a laptop**, click **Tap to roll** once. Slide one finger up on the trackpad without pressing down. The farther you move from the ring, the steeper the tilt. Slide left or right to steer, or back toward you to slow down. A stationary pointer holds the tilt. Move the pointer back to the ring to level the lane.
-
-A mouse works the same way. You can also use the arrow keys or drag on the screen. The score sheet and help panel pause the game.
-
-To start over, open **Score → New game** and confirm. Cancel to keep your current game.
+The score sheet and help panel pause the game. To start over, open **Score → New game** and confirm. Cancel to keep your current game.
 
 ## Development
 

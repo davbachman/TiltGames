@@ -1,14 +1,14 @@
 import {Audio} from './audio.js'
 import {Controls} from './controls.js'
+import {requireTilt} from './tilt.js'
 import {Tank,STEP,puzzles} from './tank.js'
 import {BubbleView} from './bubble-view.js'
 
 const $ = id => document.getElementById(id)
 const canvas = document.querySelector('canvas')
-const controls = new Controls(canvas,{radial:true})
+const controls = new Controls()
 const audio = new Audio()
 audio.bindButton($('audio'))
-const touch = navigator.maxTouchPoints>0
 const label = $('start').querySelector('span')
 const picker = document.querySelector('dialog')
 const storage = 'tiltbubble-progress'
@@ -22,7 +22,7 @@ try {
   }
 } catch {}
 const number = n => String(n+1).padStart(2,'0')
-let view,run,phase,waiting=false,mode=touch ? 'choose':'manual'
+let view,run,phase
 let lastTime,accumulator,until=0,shownAir
 let ambient = 0, lastDraw = 0
 
@@ -47,23 +47,11 @@ function ready() {
   $('setup').hidden = false
   $('pause').hidden = true
   $('restart').hidden = phase!=='paused'
-  $('alternate').hidden = !touch
-  $('start').disabled = false
+  $('browse').hidden = true
+  if (!controls.sensor) return
   label.textContent = phase==='paused' ? 'Resume' : 'Start puzzle'
   $('start').onclick = start
-  $('alternate').textContent = 'Use touch'
-  $('alternate').onclick = () => { mode='manual'; start() }
-  if (mode==='choose') {
-    label.textContent = 'Enable tilt'
-    $('start').onclick = enable
-    $('tip').textContent = 'Bubbles rise toward the edge you lift.'
-  } else if (mode==='tilt') {
-    $('tip').textContent = 'Lift an edge to float toward it. Hold steady when you start to set neutral.'
-  } else {
-    $('alternate').onclick = enable
-    $('alternate').textContent = 'Enable tilt'
-    $('tip').textContent = touch ? 'Drag in the direction you want to float.' : 'Use the arrow keys or drag on the water to move.'
-  }
+  $('tip').textContent = 'Lift an edge to float toward it. Hold steady when you start to set neutral.'
 }
 
 function load(i) {
@@ -73,7 +61,7 @@ function load(i) {
   $('number').textContent='Puzzle ' + number(i) + ' / ' + number(puzzles.length-1)
   $('title').textContent=run.puzzle.name
   $('hint').textContent=run.puzzle.hint
-  $('notice').hidden=$('neutral').hidden=true
+  $('notice').hidden=true
   shownAir=null
   stats()
   ready()
@@ -81,46 +69,9 @@ function load(i) {
   remember()
 }
 
-function motionReady() {
-  mode='tilt'
-  waiting=false
-  controls.zero=controls.sensor
-  ready()
-}
-
-// Keep the Safari permission request in the tap, before audio or calibration.
-// The first valid reading enables a separate start tap, even on slow sensors.
-async function enable() {
-  waiting=false
-  const retry=Boolean(controls.motionProblem)
-  if (retry) controls.disableMotion()
-  const request=controls.enableMotion({driving:true,retry})
-  $('start').disabled=$('alternate').disabled=$('restart').disabled=$('puzzles').disabled=true
-  label.textContent='Checking tilt'
-  $('tip').textContent='Waiting for motion readings…'
-  await request
-  controls.releasePointer=''
-  $('start').disabled=$('alternate').disabled=$('restart').disabled=$('puzzles').disabled=false
-  if (controls.usingMotion) return motionReady()
-  mode='choose'
-  ready()
-  waiting=controls.motionProblem==='waiting'
-  label.textContent='Retry tilt'
-  $('tip').textContent={
-    waiting:'No readings yet. Tilt your device or use touch.',
-    unavailable:'Motion controls are unavailable in this browser.',
-    denied:'Motion access was denied. Allow it in your browser or use touch.',
-    error:'Motion access failed. Retry or use touch.'
-  }[controls.motionProblem]
-}
-
-async function start() {
-  if (phase==='loading' || phase==='playing') return
-  waiting=false
-  phase='loading'
-  const prepare=controls.startDrive({touchOnly:mode!=='tilt'})
+function start() {
+  if (phase==='playing' || !controls.calibrate()) return
   audio.unlock()
-  await prepare
   phase='playing'
   $('title').textContent=run.puzzle.name
   $('setup').hidden=true
@@ -133,9 +84,7 @@ async function start() {
 }
 
 function stop() {
-  controls.clear()
-  controls.active=false
-  $('notice').hidden=$('neutral').hidden=$('pause').hidden=true
+  $('notice').hidden=$('pause').hidden=true
   $('setup').hidden=false
 }
 
@@ -150,10 +99,8 @@ function pause() {
 function finish() {
   stop()
   phase=run.state
-  $('alternate').hidden=false
+  $('browse').hidden=false
   $('restart').hidden=true
-  $('alternate').textContent='Puzzles'
-  $('alternate').onclick=choose
   if (phase==='lost') {
     $('title').textContent='Swept away'
     $('hint').textContent='The whirlpool caught your bubble. Stay clear of its red center.'
@@ -178,7 +125,7 @@ function finish() {
 
 function restart() {
   load(index)
-  if (mode!=='choose') start()
+  start()
 }
 
 function showSet(set) {
@@ -235,10 +182,7 @@ function play(dt) {
   accumulator+=dt
   while (accumulator>=STEP && run.state==='playing') {
     controls.update(STEP)
-    // The sensor measures downhill. Pointer and key input specify the
-    // intended direction of travel, so emulate lifting that edge instead.
-    const sensor=controls.usingMotion && !controls.stick && !controls.keys.size
-    run.step(STEP,sensor ? controls : {x:-controls.x,z:-controls.z})
+    run.step(STEP,controls)
     accumulator-=STEP
   }
   stats()
@@ -261,21 +205,14 @@ function play(dt) {
   }
   run.events.length=0
   if (run.elapsed>until) $('notice').hidden=true
-  const origin=controls.stick || controls.trackpad
-  $('neutral').hidden=!origin
-  if (origin) {
-    $('neutral').style.left=origin.left+'px'
-    $('neutral').style.top=origin.top+'px'
-  }
   if (run.state!=='playing') finish()
 }
 
 function frame(time) {
   const dt=Math.max(0,Math.min(.1,(time-lastTime)/1000 || 0))
   lastTime=time
-  if (waiting && controls.usingMotion) motionReady()
-  $('tilt').hidden=!controls.usingMotion
-  if (controls.usingMotion && controls.zero) {
+  $('tilt').hidden=!controls.sensor
+  if (controls.sensor) {
     const dx=controls.zero.x-controls.sensor.x, dz=controls.zero.z-controls.sensor.z
     const scale=10/Math.max(.24,Math.hypot(dx,dz))
     $('tilt').firstElementChild.style.transform=`translate(${dx*scale}px,${dz*scale}px)`
@@ -292,7 +229,7 @@ function frame(time) {
 
 $('pause').onclick=pause
 $('restart').onclick=restart
-$('puzzles').onclick=choose
+$('browse').onclick=$('puzzles').onclick=choose
 $('close').onclick=()=>picker.close()
 picker.onclick=e=>{if(e.target===picker) picker.close()}
 window.addEventListener('blur',pause)
@@ -308,10 +245,14 @@ try {
   view=new BubbleView(canvas)
   load(index)
   view.draw(run,controls,0)
+  requireTilt(controls,$('tip'),()=>{
+    controls.calibrate()
+    ready()
+  })
   requestAnimationFrame(frame)
 } catch (error) {
   console.error(error)
   $('puzzles').disabled=true
   $('setup').hidden=true
-  $('hint').textContent='Unable to load. Use a browser with WebGL 2 enabled.'
+  $('hint').textContent='Use a tilt-enabled phone or tablet with WebGL 2 to play.'
 }
