@@ -16,36 +16,86 @@ export const puzzles = [
   {
     name:'The Squeeze', hint:'Gather the extra air, then keep pushing through the narrow opening.',
     start:[10,14,3], goal:[2,2,4], pockets:[[2,14]],
-    walls:[[6,16,6,12],[0,8,4.88,8],[7.12,8,12,8],[6,0,6,4],[9,4,12,4]]
+    walls:[[6,16,6,12],[0,8,4.88,8],[7.12,8,12,8],[6,0,6,4],[0,4.6,3.45,4.6],[9,4,12,4]]
   },
   {
     name:'Split Decision', hint:'Push up through the pink grate. Bring the halves together on the other side.',
-    start:[6,14,4], goal:[10,2,4], grate:[6,8],
-    walls:[[0,12,3.6,12],[12,12,8.4,12],[6,8,6,5],[0,4,3,4]]
+    start:[6,14,4], goal:[2,6,4], grate:[6,8],
+    walls:[[0,12,3.6,12],[12,12,8.4,12],[6,8,6,5],[3.8,8,3.8,3.4]]
   },
   {
     name:'Crosscurrent', hint:'Blue arrows mark currents. Push against the flow to reach the air pockets.',
     start:[2,14,2], goal:[2,2,4], pockets:[[10,14],[10,2]],
-    currents:[[6,14,7,3,-1,0],[6,6,7,3,1,0]],
-    walls:[[0,11.5,8,11.5],[12,7.8,4,7.8],[0,4,8,4],[8,4,8,2.9]]
+    currents:[[6,14,7,3,-1,0],[9.2,6,4,3,1,0]],
+    walls:[[0,11.5,8,11.5],[12,7.8,4,7.8],[6.8,4,6.8,5.45],[0,4,8,4],[8,4,8,2.9]]
   },
   {
     name:'Breathing Room', hint:'Wait for the vent to release air. Collect two bubbles and slip past the moving gate.',
     start:[2,14,2], goal:[10,2,4], vent:[10,14],
-    walls:[[4,16,4,12],[0,8,4,8],[8,8,12,8],[6,0,6,4]],
-    gate:[6,8,3.6,1.1]
+    walls:[[4,16,4,12],[0,8,4,8],[8,8,12,8],[7.5,0,7.5,4.9]],
+    gate:[6,8,3.25,1.32]
   },
   {
     name:'Whirlpool', hint:'The red whirlpool pulls bubbles in. Skirt its edge and avoid the rotating paddle.',
     start:[10,14,3], goal:[2,2,4], pockets:[[2,14]],
     walls:[[6,16,6,13.55],[0,8,7.6,8],[12,4,8,4]],
-    drain:[5.4,9.15], paddle:[5,4,2.35,.92]
+    drain:[5.4,9.15], paddle:[5,4,2.55,1.08]
   },
   {
-    name:'Twin Reefs', hint:'Split at the grate. Guide both halves through the currents and reunite above the reef.',
+    name:'Twin Reefs', hint:'Steer one half around each end of the glass shelf. Reunite above it.',
     start:[2,14,3], goal:[6,2,4], pockets:[[10,14]], grate:[6,10],
-    currents:[[4.55,6.6,2,3,0,1],[7.45,6.6,2,3,0,1]],
-    walls:[[6,10,6,4.6],[0,6.4,3,6.4],[12,6.4,9,6.4],[4,16,4,13],[8,16,8,13]]
+    currents:[[1.7,6.9,2,3,0,1],[10.3,6.9,2,3,0,1]],
+    walls:[[6,10,6,4.6],[3.3,7,8.7,7],[4,16,4,13],[8,16,8,13]]
+  },
+  {
+    name:'Pearl Lock', hint:'Touch the mint diamond to open the matching gate. It stays open.',
+    start:[2,14,3], goal:[10,2,4], pockets:[[10,14]],
+    lock:[4,4.5,8,4.5], pads:[[1.85,6.35]],
+    currents:[[6,7,2.8,4,0,1]],
+    walls:[[0,4.5,4,4.5],[8,4.5,12,4.5],[4,4.5,4,11.5],[8,16,8,9]]
+  },
+  {
+    name:'Switchbacks', hint:'Follow the sloping walls. Look for the second air pocket in the left alcove.',
+    start:[2,14,2], goal:[2,1.85,4], pockets:[[10,14],[2,5.4]],
+    currents:[[10,10.3,3,3,0,1],[2,7.6,3,3,0,1]],
+    walls:[[0,12.3,8.65,10.55],[12,8.1,3.4,6.85],[0,3.7,8.9,4.9]]
+  },
+  {
+    name:'Undertow', hint:'Collect the air on both sides of the whirlpool. Use the outer passages to cross safely.',
+    start:[10,14,2], goal:[2,2,4], pockets:[[10,6.8],[2,9.2]], drain:[6,8],
+    walls:[[6,16,6,13.5],[6,0,6,2.5],
+           [0,11.75,4.35,10.5],[12,4.25,7.65,5.5]]
+  },
+  {
+    name:'Twin Keys', hint:'Rest both halves on the two mint diamonds at the same time to open the gate.',
+    start:[6,14,4], goal:[10,2,4], grate:[6,11.5],
+    lock:[3.5,4,8.5,4], pads:[[1.8,5.8],[7.2,5.8]],
+    walls:[[0,4,3.5,4],[8.5,4,12,4],[6,11.5,6,4]]
+  },
+  {
+    name:'Rotor Cove', hint:'Find both air pockets and the mint switch. Time your crossing around the paddle.',
+    start:[2,2,2], goal:[2,14,4], pockets:[[10,2],[2,9]],
+    lock:[4,12,4,16], pads:[[10,14]], paddle:[6,8.4,2.9,-1.16],
+    walls:[[4,0,4,4.5],[8,0,8,4.5],[0,12,4,12],[8,16,8,12]]
+  },
+  {
+    name:'Tide Clock', hint:'Cross the moving gate to collect both pockets. Bring them back through to the ring.',
+    start:[2,14,2], goal:[10,14,4], pockets:[[2,2],[10,2]],
+    gate:[6,8,3.55,1.38], currents:[[6,5.8,6,2,-1,0]],
+    walls:[[0,8,4,8],[8,8,12,8],[6,16,6,10.7],[6,0,6,4.3],[3,11.7,0,11.7],[9,11.7,12,11.7]]
+  },
+  {
+    name:'Downwell', hint:'Raise the bottom edge to split. Steer the halves around the whirlpool before joining them.',
+    start:[2,2,3], goal:[2,14,4], pockets:[[10,2]], grate:[6,6],
+    drain:[6,11.5], currents:[[1.8,9,2,3,0,-1],[10.2,9,2,3,0,-1]],
+    walls:[[6,0,6,3.35],[6,6,6,9.7],[6,9.7,3.45,8.75],[6,9.7,8.55,8.75]]
+  },
+  {
+    name:'The Vault', hint:'Collect the air, split at the grate and light both diamonds together. Watch the sliding gate.',
+    start:[2,14.3,3], goal:[2,2,4], pockets:[[10,14.3]], grate:[6,12],
+    lock:[3.2,8.4,8.8,8.4], pads:[[4.7,10.1],[10.25,10.1]],
+    gate:[6,4,3.3,1.4], currents:[[6,6.2,6,2,1,0]],
+    walls:[[0,8.4,3.2,8.4],[8.8,8.4,12,8.4],[6,12,6,8.4],[0,4,4,4],[8,4,12,4]]
   }
 ]
 
@@ -78,9 +128,30 @@ export class Tank {
       const [x,z] = puzzle.grate
       this.walls.push(segment(0,z,x-2,z),segment(x+2,z,WIDTH,z))
     }
+    if (puzzle.lock) {
+      this.lock = segment(...puzzle.lock)
+      this.walls.push(this.lock)
+    }
+    this.pads = (puzzle.pads || []).map(([x,z]) => ({x,z,lit:false}))
     this.rim = [segment(0,0,WIDTH,0),segment(WIDTH,0,WIDTH,DEPTH),
       segment(WIDTH,DEPTH,0,DEPTH),segment(0,DEPTH,0,0)]
     this.updateMechanism()
+  }
+
+  get locked() { return Boolean(this.lock) && this.openedAt === undefined }
+
+  updatePads() {
+    if (!this.locked) return
+    // Both pads must be occupied on the same step. Once released, the gate
+    // stays open so the player can reunite the bubbles on the other side.
+    for (const pad of this.pads) {
+      pad.lit = this.bubbles.some(b => Math.hypot(b.x-pad.x,b.z-pad.z) < radius(b.air)+.62)
+    }
+    if (this.pads.every(pad => pad.lit)) {
+      this.openedAt = this.elapsed
+      this.walls.splice(this.walls.indexOf(this.lock),1)
+      this.events.push('unlock')
+    }
   }
 
   get air() { return Math.max(...this.bubbles.map(b => b.air)) }
@@ -222,6 +293,7 @@ export class Tank {
       }
     }
     this.merge()
+    this.updatePads()
     if (this.bubbles.some(b => b.air>=goal[2] && Math.hypot(b.x-goal[0],b.z-goal[1])<1.71)) {
       this.state = 'won'
     }

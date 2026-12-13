@@ -6,14 +6,15 @@ Choose **TiltBowl**, **TiltDrive**, **TiltBoat** or **TiltBubble**. Tap the four
 
 ## TiltBubble
 
-[Play the eight underwater puzzles](https://davbachman.github.io/TiltGames/bubble.html)
+[Play the sixteen underwater puzzles](https://davbachman.github.io/TiltGames/bubble.html)
 
 1. Tap **Enable tilt**, allow motion access and hold your phone steady when you tap **Start puzzle**. Raise the edge you want the bubble to float toward. The gold dot shows which way the bubble will rise.
 2. Collect smaller air pockets and bring one bubble with enough air to the gold ring. The meter shows the air in your largest bubble and how much the ring needs. There is no timer.
 3. Hold a tilt to squeeze through narrow gaps. A pink grate splits a large bubble. The pieces respond to the same tilt, so use walls to bring them back together.
 4. Watch for currents, a moving gate, a spinning paddle and a whirlpool. The vent in Breathing Room releases more air after you collect a bubble.
+5. In **Deep Reef** (puzzles 9–16), touch a mint diamond to open its matching gate. If there are two diamonds, use the split bubbles to cover both at once. The gate stays open until you restart.
 
-**Use touch** lets you drag in the direction you want to move. You can also use the arrow keys or a trackpad. Use the circular arrow to restart or pause and resume to set a new neutral angle. Tap the puzzle number to choose any maze. Your selection and solved puzzles are saved on this device.
+**Use touch** lets you drag in the direction you want to move. You can also use the arrow keys or a trackpad. Use the circular arrow to restart or pause and resume to set a new neutral angle. Tap the puzzle number to choose any maze in **Shallows** or **Deep Reef**. Your selection and solved puzzles are saved on this device.
 
 ## TiltBoat
 

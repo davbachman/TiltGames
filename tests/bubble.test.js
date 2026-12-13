@@ -87,6 +87,40 @@ test('the whirlpool traps a bubble and the level can start fresh', () => {
   assert.equal(new Tank(run.puzzle).state,'playing')
 })
 
+test('mint gate blocks a full bubble, opens on contact and resets on restart', () => {
+  const run=new Tank(puzzles[8])
+  const b=run.bubbles[0]
+  Object.assign(b,{x:6,z:6,air:4})
+  advance(run,1,gravity(20,0))
+  assert.ok(run.locked && b.z>4.5)
+  Object.assign(b,{x:1.8,z:6.4,vx:0,vz:0})
+  advance(run,.1)
+  assert.equal(run.locked,false)
+  Object.assign(b,{x:6,z:6,vx:0,vz:0})
+  advance(run,.8,gravity(20,0))
+  assert.ok(b.z<4.5)
+  assert.deepEqual(run.events,['unlock'])
+  assert.equal(new Tank(run.puzzle).locked,true)
+})
+
+test('twin switches require simultaneous contact and stay open after release', () => {
+  const run=new Tank(puzzles[11])
+  advance(run,1.7,gravity(20,0))
+  assert.deepEqual(run.pads.map(p=>p.lit),[false,true])
+  assert.ok(run.locked)
+  const [left,right]=run.bubbles
+  Object.assign(left,{x:1.8,z:5.8})
+  Object.assign(right,{x:10,z:6})
+  advance(run,.1)
+  assert.deepEqual(run.pads.map(p=>p.lit),[true,false])
+  assert.ok(run.locked)
+  advance(run,1,gravity(0,20))
+  assert.ok(!run.locked)
+  advance(run,1,gravity(-20,0))
+  assert.ok(!run.locked)
+  assert.deepEqual(run.events,['split','unlock'])
+})
+
 // Replay real directional inputs rather than placing the bubble at waypoints.
 // Each letter names the raised edge, followed by the hold duration in seconds.
 // W means wait at neutral. Untimed moves hold long enough to reach a wall.
@@ -94,11 +128,19 @@ const solutions=[
   'R U L U R',
   'U R D U1.07 L U L R D.48 R U',
   'U.54 L D U.5 R.62 U L',
-  'U R',
-  'R U L U R U L',
-  'U.55 R D W2.3 U.5 L.65 U4 R',
+  'U L D',
+  'R U L U R D R U L',
+  'U.55 R D W2.3 U.5 L.65 U4 R D.67 R U',
   'U.3 L D U.3 R U L U',
-  'U.4 R D U.45 L.65 U L R'
+  'U.4 R D U.45 L.65 U L U R U L',
+  'U D R.57 U.76 R D U L.55 U R',
+  'R U L U R U L',
+  'U L.6 U L D U',
+  'U L R.35 U L.34 U R',
+  'D R D U W1.9 D.9 L.78 D L',
+  'U R U L U D.6 R U W1.9 D.55 L.31 D3 R D',
+  'D.5 R U D.5 L.65 D R D L D',
+  'R L.6 U R L.32 U R.3 U R U L'
 ]
 const raised={R:gravity(0,-20),L:gravity(0,20),U:gravity(20,0),D:gravity(-20,0),W:level}
 puzzles.forEach((puzzle,i)=>test('solvable by tilt · '+puzzle.name,()=>{
@@ -109,4 +151,5 @@ puzzles.forEach((puzzle,i)=>test('solvable by tilt · '+puzzle.name,()=>{
   assert.equal(run.state,'won')
   assert.equal(run.air,puzzle.goal[2])
   if (puzzle.grate) assert.ok(run.events.includes('split'))
+  if (puzzle.lock) assert.ok(run.events.includes('unlock'))
 }))

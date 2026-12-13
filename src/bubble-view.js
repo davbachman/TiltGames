@@ -54,6 +54,18 @@ function crest(g) {
   g.lineWidth=6
   g.stroke()
 }
+function diamond(g) {
+  g.strokeStyle='#d5fff0'
+  g.lineWidth=28
+  g.beginPath()
+  g.moveTo(0,-105)
+  g.lineTo(91,0)
+  g.lineTo(0,105)
+  g.lineTo(-91,0)
+  g.closePath()
+  g.stroke()
+}
+
 function spiral(g) {
   for (let i=0;i<5;i++) {
     g.rotate(tau/5)
@@ -135,6 +147,8 @@ export class BubbleView {
     splitter:glass([1.,.26,.72],this.clock), gold:glass([1.28,.84,.13],this.clock),
     chrome:glass([.7,.95,1.],this.clock), dark:plain(0x073476),
     ice:plain(0xbffaff),shadow:plain(0x081448),warm:plain(0xffec67),
+    mint:glass([.045,1.12,.56],this.clock),green:plain(0x42ffb8),
+    pad:plain(0x063247),diamond:decal(diamond),mintGlow:glow('#24ff95dd'),
     star:decal(crest),vortex:decal(spiral),flow:decal(arrows),
     goldGlow:glow('#ffbc00d9'),pinkGlow:glow('#fa1449f9'),halo:glow('#9efaff51'),
     shade:glow('#081339dd')
@@ -181,7 +195,22 @@ export class BubbleView {
     const maze=this.maze=group(this.tank)
     const p=this.palette
     const {goal,grate,vent,drain,currents}=run.puzzle
-    for (const w of run.walls) bar(maze,w,p.rail,p)
+    for (const w of run.walls) if (w!==run.lock) bar(maze,w,p.rail,p)
+    this.lock=null
+    if (run.lock) {
+      const gate=this.lock=bar(maze,run.lock,p.mint,p)
+      mesh(gate,new T.CylinderGeometry(.48,.52,.17,32),p.pad,0,.54,0)
+      ring(gate,p.green,.47,.046,.64)
+      mesh(gate,flat(.67,.67),p.diamond,0,.66,0)
+    }
+    this.pads=run.pads.map(({x,z})=>{
+      const pad=group(maze,x,0,z)
+      const light=mesh(pad,flat(2.95,2.95),p.mintGlow,0,.02,0)
+      const disk=mesh(pad,new T.CylinderGeometry(.75,.79,.13,40),p.pad,0,.1,0)
+      ring(pad,p.mint,.73,.105,.19)
+      const icon=mesh(pad,flat(1,1),p.diamond,0,.23,0)
+      return {light,disk,icon}
+    })
     this.moving=run.moving && bar(maze,run.moving,p.splitter,p)
     if (grate) {
       const [x,z]=grate
@@ -243,6 +272,19 @@ export class BubbleView {
     const capture=Math.min(1,(time-(this.endTime ?? time))*2)
     this.star.scale.setScalar(1+.08*Math.sin(time*3.5)+(run.state==='won' ? .42*Math.sin(capture*Math.PI) : 0))
     this.spark.rotation.y=time*.51
+    if (this.lock) {
+      const fraction=run.locked ? 1 : Math.max(0,1-(run.elapsed-run.openedAt)*4)
+      this.lock.visible=fraction>0
+      this.lock.scale.setScalar(fraction)
+      this.pads.forEach(({light,disk,icon},i)=>{
+        const lit=run.pads[i].lit
+        disk.material=lit ? this.palette.green : this.palette.pad
+        icon.material=lit ? this.palette.pad : this.palette.diamond
+        icon.rotation.y=lit ? Math.PI/4 : 0
+        icon.scale.setScalar(lit ? .48 : 1+.07*Math.sin(time*4))
+        light.scale.setScalar(lit ? 1.35 : .87)
+      })
+    }
     if (this.drain) this.drain.rotation.y=-time*2.6
     if (this.moving) positionBar(this.moving,run.moving,.065)
     for (const {arrow,x,z,dx,dz,i,length} of this.flow) {

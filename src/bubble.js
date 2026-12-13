@@ -123,7 +123,6 @@ async function start() {
   await prepare
   phase='playing'
   $('title').textContent=run.puzzle.name
-  $('hint').textContent=run.puzzle.hint
   $('setup').hidden=true
   $('pause').hidden=$('restart').hidden=false
   $('notice').hidden=true
@@ -158,7 +157,7 @@ function finish() {
   if (phase==='lost') {
     $('title').textContent='Swept away'
     $('hint').textContent='The whirlpool caught your bubble. Stay clear of its red center.'
-    $('tip').textContent='Follow the lower edge of the passage.'
+    $('tip').textContent='Use a steady tilt to resist the pull.'
     label.textContent='Try again'
     $('start').onclick=restart
     audio.note(320,.48,.14,0,90)
@@ -182,6 +181,18 @@ function restart() {
   if (mode!=='choose') start()
 }
 
+function showSet(set) {
+  const buttons=$('sets').children
+  for (let i=0;i<buttons.length;i++) buttons[i].setAttribute('aria-pressed',i===set)
+  for (const [i,button] of Array.from($('levels').children).entries()) {
+    button.hidden=Math.floor(i/8)!==set
+  }
+}
+
+for (const [i,button] of Array.from($('sets').children).entries()) {
+  button.onclick=()=>showSet(i)
+}
+
 function choose() {
   pause()
   $('progress').textContent=solved.size+' of '+puzzles.length+' solved'
@@ -199,7 +210,25 @@ function choose() {
     button.onclick=()=>{ picker.close(); load(i) }
     $('levels').append(button)
   })
+  showSet(Math.floor(index/8))
   picker.showModal()
+}
+
+function hint() {
+  if (run.locked) {
+    if (run.bubbles.length>1) return 'Rest one piece on each mint diamond at the same time.'
+    return run.puzzle.hint
+  }
+  if (run.bubbles.length>1) {
+    if (run.lock) return 'Gate open! Guide both halves through, then bring them together.'
+    return run.puzzle.hint
+  }
+  if (run.air<run.puzzle.goal[2]) return run.lock ? 'Gate open! Collect the remaining air.' : run.puzzle.hint
+  if (run.puzzle.grate) {
+    const gap=run.puzzle.grate[1]
+    if ((run.bubbles[0].z-gap)*(run.puzzle.goal[1]-gap)<0) return run.puzzle.hint
+  }
+  return 'You have enough air. Float to the gold ring.'
 }
 
 function play(dt) {
@@ -214,7 +243,10 @@ function play(dt) {
   }
   stats()
   for (const event of run.events) {
-    if (event==='split') {
+    if (event==='unlock') {
+      audio.note(660,.17,.08)
+      audio.note(990,.24,.08,.09)
+    } else if (event==='split') {
       audio.note(840,.21,.085,0,330)
       audio.note(620,.16,.05,.06,270)
     } else {
@@ -222,10 +254,8 @@ function play(dt) {
       audio.note(580,.16,.065,.085,1230)
     }
     $('notice').style.top=run.bubbles[0].z<6 ? '84%':'15%'
-    $('notice').textContent={split:'Split!',merge:'Merged!',vent:'Air released'}[event]
-    if (event==='split') $('hint').textContent='Float both pieces past the divider, then push them together against a wall.'
-    if (event==='merge' && run.air===run.puzzle.goal[2]) $('hint').textContent='You have enough air. Float to the gold ring.'
-    else if (event==='merge' && run.bubbles.length===1) $('hint').textContent=run.puzzle.hint
+    $('notice').textContent={split:'Split!',merge:'Merged!',vent:'Air released',unlock:'Gate open!'}[event]
+    $('hint').textContent=hint()
     until=run.elapsed+.7
     $('notice').hidden=false
   }
