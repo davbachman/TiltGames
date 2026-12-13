@@ -2,7 +2,9 @@
 
 [Play TiltGames on GitHub Pages](https://davbachman.github.io/TiltGames/)
 
-Use a tilt-enabled phone or tablet to play. Choose **TiltBowl**, **TiltDrive**, **TiltBoat** or **TiltBubble**. Tap the four squares in the top left of any game to return to the selector. Sound settings carry over between games on the same device.
+Use a tilt-enabled phone or tablet to play. Choose **TiltBowl**, **TiltDrive**, **TiltBoat** or **TiltBubble**. Tap the four squares in the top left of any game to return to the selector. Use the speaker button to mute or enable sound across the menu and all four games. This setting is saved on your device.
+
+The games synthesize sound effects in the browser. Listen for rolling balls and pin impacts in TiltBowl, engine speed and guardrail scrapes in TiltDrive, the motor and wake in TiltBoat, and water movement and bubble pops in TiltBubble.
 
 Select **Enable tilt** and allow motion access. The game waits for a reading before you can start. If access is blocked, allow motion for this site in your browser and select **Retry tilt**.
 
@@ -44,10 +46,12 @@ Pause with the top-right button or Escape to restart or resume. Resuming sets a 
 
 [Play ten-pin bowling](https://davbachman.github.io/TiltGames/bowl.html)
 
-1. Select **Enable tilt**, allow motion access and select **Start game**. Hold the screen face up with the bottom edge toward you.
+1. Choose **1 player** or **2 players**. Select **Enable tilt**, allow motion access and select **Start game**. Hold the screen face up with the bottom edge toward you.
 2. Level your device before each ball, then lower the far edge to roll. A held tilt won’t start the next ball. For a short delay, turn on the optional 3–2–1 countdown in **How to play**.
 3. Lean farther forward to accelerate. Tilt a little left or right to steer, or tip back to slow down.
 4. Open **Score** for the score sheet. A strike awards the next two rolls as a bonus. A spare awards one. Totals stay blank until those rolls are known.
+
+**Two players** share one device. Player 1 bowls with the purple ball and Player 2 uses the blue ball. Finish your frame, then pass the device when prompted. The next player selects **I’m ready** before leveling the device and tilting to roll. Each player keeps their bonus balls in frame ten. Open **Score** to compare both scorecards. The final sheet announces the winner or a tie.
 
 The score sheet and help panel pause the game. To start over, open **Score → New game** and confirm. Cancel to keep your current game.
 

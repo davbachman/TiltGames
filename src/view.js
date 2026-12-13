@@ -61,7 +61,8 @@ export class View {
     const plastic = lit(0xffffff, 54, 0xbab8ff)
     plastic.vertexColors = true
     this.pins = FULL_RACK.map(() => this.piece(pin, plastic, 0.345))
-    this.ball = this.piece(new T.SphereGeometry(RADIUS, 64, 40), resin(), .52)
+    this.ballTint = {value:0}
+    this.ball = this.piece(new T.SphereGeometry(RADIUS, 64, 40), resin(this.ballTint), .52)
     this.observer = new ResizeObserver(() => this.resize())
     this.observer.observe(canvas)
     this.resize()
@@ -138,6 +139,11 @@ export class View {
       box(1.98,.014,.018,0,.052,s*2.818,edge,.007)
       for (const x of [-.27,0,.27]) box(.19,.02,.025,x,.058,s*2.818,lilac,.01)
     }
+  }
+
+  setPlayer(index) {
+    this.ballTint.value = index
+    this.dirty = true
   }
 
   resize() {

@@ -1,4 +1,4 @@
-import {Game} from './scoring.js'
+import {Match} from './scoring.js'
 import {requireTilt} from './tilt.js'
 import {BallRelease, Controls} from './controls.js'
 import {initPhysics, Lane, FULL_RACK, DT} from './physics.js'
@@ -8,7 +8,7 @@ import {Audio} from './audio.js'
 const $ = id => document.getElementById(id)
 const controls = new Controls()
 const audio = new Audio()
-let game = new Game()
+let match = new Match()
 let lane, view, release
 let phase = 'idle', remaining, outcome
 let lastTime, accumulator = 0
@@ -42,37 +42,123 @@ function diagram(ids) {
   for (const spot of $('diagram').children)
     spot.classList.toggle('down', !ids.includes(Number(spot.textContent)))
 }
-function hud() {
-  $('frame').textContent = game.frame
-  $('delivery').textContent = game.ball
-  $('total').textContent = game.score
-}
-function fillSheet() {
-  $('frames').replaceChildren()
-  game.sheet.forEach(({marks, total}, i) => {
-    const cell = document.createElement('div')
-    cell.className = 'frame' + (game.index === i ? ' current' : '')
-    const rolls = Array.from({length:i === 9 ? 3 : 2}, (_,j) => '<b>' + (marks[j] ?? '') + '</b>')
-    cell.innerHTML = '<span>' + (i+1) + '</span><div class="marks">' + rolls.join('') +
-      '</div><strong>' + (total ?? '') + '</strong>'
-    $('frames').append(cell)
-  })
-  $('score-value').textContent = game.score
-  $('new').hidden = phase === 'idle'
+function scores() {
+  $('total').textContent = match.players[0].score
+  if (match.players.length === 2) $('total2').textContent = match.players[1].score
 }
 
-function setBall() {
-  lane.rack(outcome?.reset ? FULL_RACK : remaining)
-  view.dirty = true
+function hud() {
+  const pair = match.players.length === 2
+  const game = match.current
+  $('frame').textContent = game.frame
+  $('delivery').textContent = game.ball
+  $('second').hidden = !pair
+  const label = $('first').querySelector('.label')
+  label.textContent = pair ? 'P1' : 'Score'
+  label.setAttribute('aria-label', pair ? 'Player 1' : 'Score')
+  $('app').classList.toggle('pair',pair)
+  $('app').dataset.player = match.active + 1
+  for (const [i,id] of ['first','second'].entries()) {
+    $(id).setAttribute('aria-current', pair && match.active === i && !match.finished)
+  }
+  scores()
+}
+
+function result() {
+  if (match.players.length === 1) return 'Final score · ' + match.current.score
+  const winner = match.winner
+  return winner === null ? 'It’s a tie!' : 'Player ' + (winner + 1) + ' wins!'
+}
+
+function fillSheet() {
+  const pair = match.players.length === 2
+  $('sheet').classList.toggle('pair',pair)
+  $('score-title').textContent = pair && match.finished ? result() : 'Score sheet'
+  $('cards').replaceChildren()
+  match.players.forEach((game,player) => {
+    const card = document.createElement('section')
+    card.dataset.player = player + 1
+    const active = player === match.active && !match.finished
+    if (pair) {
+      const heading = document.createElement('h3')
+      heading.innerHTML = '<span class="resin" aria-hidden="true"></span>Player ' + (player+1) +
+        (active ? '<small>Up now</small>' : '') + '<strong>' + game.score + '</strong>'
+      card.append(heading)
+    }
+    const frames = document.createElement('div')
+    frames.className = 'frames'
+    game.sheet.forEach(({marks,total}, i) => {
+      const cell = document.createElement('div')
+      cell.className = 'frame' + (active && game.index === i ? ' current' : '')
+      const rolls = Array.from({length:i === 9 ? 3 : 2}, (_,j) => '<b>' + (marks[j] ?? '') + '</b>')
+      cell.innerHTML = '<span>' + (i+1) + '</span><div class="marks">' + rolls.join('') +
+        '</div><strong>' + (total ?? '') + '</strong>'
+      frames.append(cell)
+    })
+    card.append(frames)
+    $('cards').append(card)
+  })
+  $('solo-total').hidden = pair
+  $('score-value').textContent = match.current.score
+  $('new').hidden = phase === 'idle'
+  $('new').querySelector('span').textContent = match.finished ? 'Play again' : 'New game'
+}
+
+function setup(size) {
+  const resetLane = phase !== 'idle'
+  match = new Match(size)
+  phase = 'idle'
+  for (const [i,button] of Array.from($('mode').children).entries()) {
+    button.setAttribute('aria-pressed', i+1 === size)
+  }
+  $('app').classList.remove('in-game')
+  $('handoff').hidden = true
+  announce('')
+  status('')
   hud()
-  diagram(lane.pins.map(pin => pin.id))
+  if (resetLane) {
+    lane.rack(FULL_RACK)
+    view.setPlayer(0)
+    diagram(FULL_RACK)
+  }
+  if (controls.sensor) {
+    $('start').hidden = false
+    $('start').querySelector('span').textContent = 'Start game'
+    tip(size === 2 ? 'Share one device. Take turns after each frame.' : 'Level your device, then tilt forward to roll.')
+  }
+}
+
+for (const [i,button] of Array.from($('mode').children).entries()) {
+  button.onclick = () => setup(i+1)
+}
+
+function ready() {
+  $('handoff').hidden = true
   release = new BallRelease()
   phase = 'waiting'
   accumulator = 0
-  announce('')
   controls.sync()
   status('Level your device')
   lastTime = performance.now()
+}
+$('ready').onclick = ready
+
+function setBall() {
+  lane.rack(outcome.reset ? FULL_RACK : remaining)
+  view.setPlayer(match.active)
+  hud()
+  diagram(lane.pins.map(pin => pin.id))
+  announce('')
+  if (!outcome.handoff) return ready()
+
+  // Re-arm the tilt release only after the next bowler has the device.
+  phase = 'handoff'
+  status('')
+  $('next-frame').textContent = 'Frame ' + match.current.frame + ' of 10'
+  $('next-player').textContent = 'Pass to Player ' + (match.active + 1)
+  $('handoff').hidden = false
+  $('ready').focus({preventScroll:true})
+  audio.turn(match.active)
 }
 
 function start() {
@@ -80,9 +166,10 @@ function start() {
   $('start').hidden = true
   $('app').classList.add('in-game')
   audio.unlock()
-  game = new Game()
+  match = new Match(match.players.length)
   outcome = {reset:true}
   setBall()
+  audio.turn(0)
 }
 
 function updateRelease(dt) {
@@ -102,7 +189,8 @@ function updateRelease(dt) {
   phase = 'playing'
   controls.sync()
   announce('')
-  audio.note(880,.26)
+  audio.impact(410,.55,.22)
+  audio.note(880,.18,.05)
   status('Tilt forward to roll')
 }
 
@@ -111,16 +199,18 @@ function resolveRoll() {
   remaining = lane.standing()
   const count = lane.pins.length - remaining.length
   diagram(remaining)
-  outcome = game.roll(count)
-  $('total').textContent = game.score
+  const game = match.current
+  outcome = match.roll(count)
+  scores()
   const label = outcome.mark === 'X' ? 'Strike!' : outcome.mark === '/' ? 'Spare!' :
     lane.gutter ? 'Gutter!' : count + (count === 1 ? ' pin' : ' pins')
   announce(label,outcome.mark ? 'win' : '')
-  status(game.finished ? 'Game over' : game.ball === 1 ? 'Frame complete' : 'Ball ' + game.ball + ' next')
+  status(match.finished ? 'Game over' : outcome.handoff ? 'Player ' + (match.active+1) + ' next' :
+    game.ball === 1 ? 'Frame complete' : 'Ball ' + game.ball + ' next')
   if (outcome.mark) audio.celebrate()
   else audio.note(count ? 392 : 196,.24,.1,0,count ? 523 : 98)
   outcome.time = 0
-  audio.roll(0)
+  audio.stop()
 }
 
 function play(dt) {
@@ -155,13 +245,15 @@ function frame(time) {
     if (phase === 'result') {
       outcome.time += dt
       if (outcome.time > 1.65) {
-        if (!game.finished) setBall()
+        if (!match.finished) setBall()
         else {
           phase = 'done'
+          hud()
           announce('')
           status('')
           $('app').classList.remove('in-game')
-          tip('Final score · ' + game.score)
+          tip(result())
+          audio.celebrate()
           $('start').hidden = false
           $('start').querySelector('span').textContent = 'Play again'
           showDialog('sheet')
@@ -178,7 +270,7 @@ function frame(time) {
 }
 
 function pause() {
-  audio.roll(0)
+  audio.stop()
 }
 function resume() {
   if (document.hidden || document.querySelector('dialog[open]')) return
@@ -197,12 +289,22 @@ function showDialog(id) {
 }
 $('help').onclick = () => showDialog('guide')
 $('tab').onclick = () => showDialog('sheet')
-$('new').onclick = () => game.finished ? restart() : showDialog('restart')
-function restart() {
-  for (const dialog of document.querySelectorAll('dialog[open]')) dialog.close()
-  start()
+$('new').onclick = () => {
+  if (match.finished) {
+    $('sheet').close()
+    start()
+  } else {
+    $('reset-warning').textContent = match.players.length === 2
+      ? 'Both scores will be cleared. You can choose the number of players again.'
+      : 'Your score will be cleared. You can choose the number of players again.'
+    showDialog('restart')
+  }
 }
-$('confirm').onclick = restart
+$('confirm').onclick = () => {
+  $('restart').close()
+  $('sheet').close()
+  setup(match.players.length)
+}
 for (const dialog of document.querySelectorAll('dialog')) {
   dialog.addEventListener('close', () => {
     if (dialog === $('sheet')) $('tab').setAttribute('aria-expanded','false')
@@ -223,8 +325,7 @@ async function init() {
   lane.onHit = (force,id) => audio.pin(force,id)
   view.draw(lane,controls)
   requireTilt(controls, $('tip').querySelector('span'), () => {
-    tip('Level your device, then tilt forward to roll.')
-    $('start').querySelector('span').textContent = 'Start game'
+    setup(match.players.length)
     $('start').onclick = start
   })
   requestAnimationFrame(frame)

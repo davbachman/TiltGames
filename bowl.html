@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#100c26">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="description" content="Play 3D ten-pin bowling by tilting your phone or tablet.">
+  <meta name="description" content="Play 3D ten-pin bowling solo or take turns on one tilt-enabled phone or tablet.">
   <title>TiltBowl · TiltGames</title>
   <link rel="icon" href="ball.svg">
   <link rel="stylesheet" href="common.css">
@@ -15,6 +15,8 @@
 <body>
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <symbol id="chevron" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></symbol>
+    <symbol id="single" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2"/></symbol>
+    <symbol id="pair" viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v2M16 3a4 4 0 0 1 0 8m2 3a6 6 0 0 1 4 6v1"/></symbol>
     <symbol id="table" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 10h20M9 10v10M15 10v10"/></symbol>
     <symbol id="reset" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2.4 8M3 4v6h6"/></symbol>
     <symbol id="phone" viewBox="0 0 24 24"><g transform="rotate(25 12 12)"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></g></symbol>
@@ -37,7 +39,8 @@
       <aside class="panel stats">
         <div><span class="label">Frame</span><div class="value"><span id="frame">1</span><small> / 10</small></div></div>
         <div><span class="label">Ball</span><div class="value" id="delivery">1</div></div>
-        <div><span class="label">Score</span><div class="value" id="total">0</div></div>
+        <div id="first"><span class="label">Score</span><div class="value" id="total">0</div></div>
+        <div id="second" hidden><span class="label" aria-label="Player 2">P2</span><div class="value" id="total2">0</div></div>
       </aside>
       <div id="lane">
         <canvas id="scene" aria-label="3D bowling lane with ten pins at the far end and a bowling ball at the near end"></canvas>
@@ -50,10 +53,23 @@
       </aside>
     </div>
     <div id="console">
+      <div id="mode" role="group" aria-label="Number of players">
+        <button aria-pressed="true"><svg><use href="#single"/></svg>1 player</button>
+        <button aria-pressed="false"><svg><use href="#pair"/></svg>2 players</button>
+      </div>
       <button class="primary" id="start" disabled><svg><use href="art/icons.svg#play"/></svg><span>Loading</span></button>
       <div id="status" aria-live="polite" hidden></div>
       <div id="tip" role="status"><svg><use href="#phone"/></svg><span>Use a tilt-enabled phone or tablet to play.</span></div>
     </div>
+    <section id="handoff" hidden aria-labelledby="next-player">
+      <div class="pass-card">
+        <div class="resin" aria-hidden="true"></div>
+        <span class="label" id="next-frame"></span>
+        <h2 id="next-player"></h2>
+        <p>Take the device and hold it level.</p>
+        <button class="primary" id="ready" aria-describedby="next-player next-frame">I’m ready</button>
+      </div>
+    </section>
   </main>
 
   <dialog id="sheet" aria-labelledby="score-title">
@@ -61,9 +77,9 @@
       <h2 id="score-title">Score sheet</h2>
       <button class="round close" aria-label="Close score sheet"><svg><use href="art/icons.svg#close"/></svg></button>
     </div>
-    <div id="frames"></div>
-    <div class="sheet-foot"><div><strong id="score-value">0</strong> <span class="label">Total</span></div>
-      <button class="secondary" id="new"><svg><use href="#reset"/></svg>New game</button>
+    <div id="cards"></div>
+    <div class="sheet-foot"><div id="solo-total"><strong id="score-value">0</strong> <span class="label">Total</span></div>
+      <button class="secondary" id="new"><svg><use href="#reset"/></svg><span>New game</span></button>
     </div>
   </dialog>
 
@@ -75,6 +91,7 @@
     <ol>
       <li><strong>Get ready</strong>Choose Enable tilt and allow motion access. Hold the screen face up with the bottom edge toward you.</li>
       <li><strong>Tilt to roll</strong>Level your device before each ball, then lower the far edge. A steeper tilt builds speed faster. Lean left or right to curve the ball.</li>
+      <li><strong>Two players</strong>Take turns bowling a full frame on one device. Pass it when prompted. The next player selects I’m ready. Keep any bonus rolls in frame ten.</li>
       <li><strong>Check your score</strong>Open Score to see all ten frames. A strike (X) adds your next two rolls. A spare (/) adds the next one.</li>
     </ol>
     <label class="option"><input id="countdown" type="checkbox">3–2–1 countdown before each roll</label>
@@ -83,7 +100,7 @@
 
   <dialog id="restart" aria-labelledby="reset-title">
     <div class="dialog-head"><h2 id="reset-title">New game?</h2></div>
-    <p>Your current score will be cleared.</p>
+    <p id="reset-warning"></p>
     <div class="actions"><button class="secondary close">Cancel</button><button class="primary" id="confirm">New game</button></div>
   </dialog>
 </body>

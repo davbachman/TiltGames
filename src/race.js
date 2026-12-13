@@ -48,7 +48,7 @@ export function mountRace(game) {
   }
 
   function stop() {
-    audio.roll(0)
+    audio.stop()
     $('pause').hidden = true
     $('notice').hidden = true
     $('panel').hidden = false

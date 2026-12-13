@@ -1,4 +1,4 @@
-import {Drive, STEP} from './road.js'
+import {Drive, STEP, MAX_SPEED} from './road.js'
 import {DriveView} from './drive-view.js'
 import {mountRace} from './race.js'
 
@@ -24,11 +24,16 @@ mountRace({
       heart.classList.toggle('lost', index >= run.lives)
     }
     $('lives').setAttribute('aria-label',run.lives + (run.lives === 1 ? ' life' : ' lives'))
-    if (lives > run.lives) audio.note(130,.31,.24,0,40,'sawtooth')
+    if (lives > run.lives) {
+      audio.impact(2800,.7,.48)
+      audio.note(160,.38,.23,0,45,'sawtooth')
+    }
     lives = run.lives
   },
   feedback(run,audio) {
-    audio.roll(run.onEdge ? 5 : run.speed*.016)
+    const speed = run.speed / MAX_SPEED
+    audio.motor(speed)
+    audio.surface(run.onEdge ? 2150 : 300 + speed * 700,run.onEdge ? .29 : speed * .105)
     return run.protection >= 1.25 ? 'Crash!' : ''
   }
 })

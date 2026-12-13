@@ -1,5 +1,5 @@
 import {mountRace} from './race.js'
-import {Regatta, STEP, FULL_TILT, BONUS, gates} from './regatta.js'
+import {Regatta, STEP, MAX_SPEED, FULL_TILT, BONUS, gates} from './regatta.js'
 import {BoatView} from './boat-view.js'
 
 const $ = id => document.getElementById(id)
@@ -40,6 +40,7 @@ mountRace({
       returns = run.returns
     }
     if (run.impacts > impacts) {
+      audio.impact(1350,.5,.45)
       audio.note(162,.25,.13,0,52,'triangle')
       announce(run,'Bump!')
       impacts = run.impacts
@@ -57,7 +58,9 @@ mountRace({
     }
   },
   feedback(run,audio) {
-    audio.roll(run.speed*.25)
+    const speed = run.speed / MAX_SPEED
+    audio.motor(speed,true)
+    audio.surface(520 + speed * 1700,.14 * speed * (1 + .15 * Math.sin(run.elapsed * 6)))
     return run.elapsed < until ? message : ''
   }
 })

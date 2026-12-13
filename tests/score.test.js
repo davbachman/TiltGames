@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { Game } from '../src/scoring.js'
+import { Game, Match } from '../src/scoring.js'
 
 function bowl(rolls) {
   const game = new Game()
@@ -60,4 +60,71 @@ test('tenth frame reracks and notation', () => {
   }
   const game = bowl([...Array(18).fill(0),10,7])
   assert.throws(() => game.roll(4))
+})
+
+test('solo bowling keeps the same player through every frame', () => {
+  const match = new Match()
+  assert.throws(() => new Match(3))
+  for (let i=0; i<12; i++) {
+    assert.equal(match.roll(10).handoff,false)
+    assert.equal(match.active,0)
+  }
+  assert.equal(match.current.score,300)
+  assert.equal(match.finished,true)
+})
+
+test('two players alternate complete frames and keep separate bonuses', () => {
+  const match = new Match(2)
+  const [first,second] = match.players
+  assert.equal(match.roll(10).handoff,true)
+  assert.equal(match.current,second)
+  assert.equal(match.roll(7).handoff,false)
+  assert.throws(() => match.roll(4))
+  assert.equal(match.current,second)
+  assert.equal(match.roll(3).handoff,true)
+  assert.equal(match.current,first)
+  assert.equal(first.sheet[0].total,null)
+  assert.equal(match.roll(4).reset,false)
+  assert.equal(match.current,first)
+  assert.equal(match.roll(5).handoff,true)
+  assert.equal(first.sheet[0].total,19)
+  assert.equal(first.score,28)
+  assert.equal(second.sheet[0].total,null)
+  match.roll(6)
+  assert.equal(second.score,16)
+  assert.equal(match.current.ball,2)
+  assert.equal(match.finished,false)
+})
+
+test('tenth-frame bonus deliveries stay with their owner before the final handoff', () => {
+  const match = new Match(2)
+  for (let i=0; i<9; i++) {
+    assert.equal(match.current.frame,i+1)
+    match.roll(10)
+    match.roll(5)
+    match.roll(5)
+  }
+  assert.equal(match.current.frame,10)
+  for (const handoff of [false,false,true]) assert.equal(match.roll(10).handoff,handoff)
+  assert.equal(match.active,1)
+  assert.equal(match.players[0].score,300)
+  assert.equal(match.finished,false)
+  assert.equal(match.winner,null)
+  for (const pins of [5,5,5]) assert.equal(match.roll(pins).handoff,false)
+  assert.equal(match.players[1].score,150)
+  assert.equal(match.finished,true)
+  assert.equal(match.winner,0)
+  assert.throws(() => match.roll(0))
+})
+
+test('an open final frame can give player two the win or a tie', () => {
+  for (const last of [0,1]) {
+    const match = new Match(2)
+    for (let i=0; i<39; i++) match.roll(0)
+    assert.equal(match.active,1)
+    assert.equal(match.finished,false)
+    assert.equal(match.roll(last).handoff,false)
+    assert.equal(match.finished,true)
+    assert.equal(match.winner,last ? 1 : null)
+  }
 })

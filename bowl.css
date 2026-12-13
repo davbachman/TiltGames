@@ -131,7 +131,6 @@ h1 span span{color:var(--gold)}
 #console .primary svg{width:.93em}
 .primary:active{box-shadow:0 2px 0 #d77b19}
 #tip {display:flex;align-items:center;gap:7px;color:#c7bce0;font-size:15px;text-align:center;text-wrap:balance;padding:0 10px}
-.in-game #status:not([hidden]) + #tip{display:none}
 #tip svg{width:18px;height:20px;color:#c4a1ff;flex-shrink:0}
 #status{color:var(--gold);font:400 clamp(19px,2.8vh,25px)/1 Racing,sans-serif;text-transform:uppercase}
 .option{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;margin:0 0 16px;border-top:1px solid var(--line);padding-top:10px}
@@ -148,7 +147,7 @@ h1 span span{color:var(--gold)}
   animation-name:slide;
 }
 @keyframes slide{from{translate:0 -100%}to{translate:0 0}}
-#frames{display:grid;grid-template-columns:repeat(9,1fr) 1.3fr;gap:4px;margin:22px 0}
+.frames{display:grid;grid-template-columns:repeat(9,1fr) 1.3fr;gap:4px;margin:22px 0}
 .frame{background:#19112f;border:1px solid #675286;border-radius:9px;text-align:center;overflow:hidden}
 .frame>span{display:block;background:#423260;padding:4px;font:bold 15px Outfit,sans-serif}
 .frame.current>span{background:var(--gold);color:#271438}
@@ -192,7 +191,7 @@ h1 span span{color:var(--gold)}
   #tip{font-size:14px}
   #score-title{font-size:clamp(20px,6vw,28px)}
   #console .primary{min-height:44px;font-size:22px}
-  #frames{grid-template-columns:repeat(4,1fr) 1.25fr;row-gap:10px}
+  .frames{grid-template-columns:repeat(4,1fr) 1.25fr;row-gap:10px}
   #sheet{padding-inline:14px}
   #app::before{background-size:290px;opacity:.21}
 }
@@ -261,4 +260,111 @@ h1 span span{color:var(--gold)}
   #tab{padding:0 7px}
   .homelink{gap:4px}
   .round{width:33px;height:33px}
+}
+
+/* Game setup and the two bowlers' matching ball colors. */
+#app:not(.in-game){--extra:-52px}
+#app:not(.in-game) #lane{width:min(88vw,100cqh * .451);max-height:195vw}
+#mode{
+  display:flex;width:min(84vw,310px);border-radius:16px;
+  background:#100a24;padding:4px;border:1px solid #8e6bdc69;
+}
+#mode button{
+  flex:1;min-height:36px;color:var(--muted);border-radius:12px;
+  font-weight:650;font-size:15px;gap:7px;
+}
+#mode svg{width:19px;height:19px}
+#mode [aria-pressed=true]{
+  color:white;background:linear-gradient(#704bb6,#503482);
+  box-shadow:inset 0 0 0 1px #c0a0ff,0 2px 5px #070319;
+}
+.in-game #mode,.in-game #tip{display:none}
+[data-player="1"],#first{--accent:#dab7ff;--base:#5f2bc5;--deep:#2d0979}
+[data-player="2"],#second{--accent:#72fbff;--base:#039cce;--deep:#003479}
+.resin{
+  position:relative;display:inline-block;border-radius:50%;width:1em;height:1em;
+  background:radial-gradient(ellipse at 25% 23%,white,transparent 17%),
+    radial-gradient(circle at 42% 35%,transparent 38%,#100630a6 71%,var(--accent) 84%),
+    repeating-radial-gradient(ellipse at 98% 0%,var(--deep),var(--base) 22%,var(--accent) 28%,var(--base) 33%,var(--deep) 43%);
+  box-shadow:inset 0 0 0 1px var(--accent),0 0 .35em var(--base);
+}
+.resin::before{
+  content:"";position:absolute;top:22%;left:48%;width:.14em;height:.14em;
+  border-radius:50%;background:#120928;box-shadow:.21em .05em #120928,.03em .24em #120928;
+}
+.pair #total,#total2{color:var(--accent);font-size:inherit}
+.pair .stats #first,.pair .stats #second{font:700 42px/.96 Barlow,sans-serif}
+.pair .stats .label{font-family:Outfit,sans-serif;line-height:1.2}
+.pair .stats [aria-current] .label{display:inline-block;font-weight:750;letter-spacing:.06em}
+.pair .stats [aria-current=true] .label{
+  padding:4px 10px;border-radius:9px;color:#18102d;background:var(--accent);
+  box-shadow:0 0 14px var(--base);
+}
+.pair .stats [aria-current=false] .value{color:var(--muted)}
+.pair .stats>div+div{margin-top:12px;padding-top:12px}
+
+#handoff{
+  position:absolute;z-index:2;inset:calc(var(--header) + var(--inset-top)) 0 0;
+  background:#0c052388;backdrop-filter:blur(5px);
+  display:grid;place-items:center;text-align:center;
+}
+.pass-card{
+  width:min(90%,365px);border-radius:26px;padding:25px 18px;
+  background:radial-gradient(ellipse at 50% 0%,var(--deep),transparent 75%),
+    linear-gradient(#35215b,#1e123d);
+  border:1px solid var(--accent);box-shadow:0 18px 60px #060312a8,0 0 25px -8px var(--base);
+}
+.pass-card .resin{font-size:68px;margin-bottom:18px}
+.pass-card .label{color:var(--accent);font-weight:700}
+.pass-card h2{margin:6px 0 8px;font-size:clamp(26px,8vw,35px)}
+.pass-card p{color:#e4dbfa;font-size:15px}
+#ready{width:85%;margin:22px 0 5px}
+
+#sheet.pair{padding-bottom:16px}
+#sheet.pair .sheet-foot{justify-content:flex-end}
+#cards h3{display:flex;gap:10px;align-items:center;color:var(--accent);font-size:19px;margin:12px 0 6px}
+#cards h3 strong{margin-left:auto;font:700 30px/1 Barlow,sans-serif}
+#cards h3 small{font-size:12px;text-transform:uppercase;color:var(--gold);letter-spacing:.1em}
+.pair .frames{margin:0 0 14px}
+.pair #score-title{color:var(--gold)}
+@media(max-width:720px), (max-aspect-ratio:69/100){
+  .pair .stats #first,.pair .stats #second{font-size:26px}
+  .pair .stats>div+div{margin:0;padding:0}
+  .pair .stats>div{gap:5px}
+  .pair .stats [aria-current=true] .label{padding:4px 7px}
+  .pair .stats>div:first-child{flex:1.3}
+  .pair .stats .label{font-size:11px}
+  .pair .frames{row-gap:4px}
+  .pair .frame>span{font-size:13px;padding:2px}
+  .pair .marks{height:22px;font-size:14px}
+  .pair .frame strong{height:26px;font-size:20px;line-height:1.25}
+}
+@media(max-height:650px){
+  #mode button{min-height:32px;font-size:14px}
+  #console{gap:8px}
+  #sheet.pair{padding-block:calc(9px + var(--inset-top)) 10px}
+  #cards h3{margin:6px 0 4px;font-size:16px}
+  #cards h3 strong{font-size:23px}
+  .pair .frames{margin-bottom:8px}
+}
+@media(max-width:380px){
+  .pair .stats #first,.pair .stats #second{font-size:21px}
+  .pair .stats .label{font-size:10px;letter-spacing:.04em}
+  .pair .stats>div{gap:4px}
+}
+@media(orientation:landscape) and (max-height:500px){
+  #app:not(.in-game){--extra:0px}
+  #mode{width:100%;flex-direction:column}
+  #mode button{min-height:30px}
+  #app:not(.in-game) #console{gap:10px}
+  .pair .stats>div+div{margin:5px 0 0;padding:5px 0 0}
+  .pair .stats #first,.pair .stats #second{display:flex;align-items:center;justify-content:center;gap:8px;font-size:26px}
+  .pass-card{padding:12px}
+  .pass-card .resin{font-size:42px;margin-bottom:8px}
+  .pass-card h2{font-size:27px}
+  #ready{min-height:38px;font-size:20px;margin-top:12px}
+  .pair .frames{grid-template-columns:repeat(9,1fr) 1.3fr;margin-bottom:6px}
+  .pair .frame>span{font-size:12px;padding:1px}
+  .pair .marks{height:18px;font-size:13px}
+  .pair .frame strong{height:21px;font-size:17px;line-height:1.2}
 }

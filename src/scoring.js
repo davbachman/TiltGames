@@ -49,3 +49,32 @@ export class Game {
 
   get score() { return this.sheet.findLast(f => f.total !== null)?.total ?? 0 }
 }
+
+// One scorecard per bowler keeps strike and spare bonuses independent.
+// The next player takes over only when a whole frame has been scored,
+// including any extra deliveries earned in the tenth.
+export class Match {
+  active = 0
+  constructor(size = 1) {
+    if (size !== 1 && size !== 2) throw new Error('Choose one or two players')
+    this.players = Array.from({length:size}, () => new Game())
+  }
+
+  get current() { return this.players[this.active] }
+  get finished() { return this.players.every(game => game.finished) }
+
+  get winner() {
+    if (!this.finished || this.players.length === 1) return null
+    const [a,b] = this.players
+    return a.score === b.score ? null : a.score > b.score ? 0 : 1
+  }
+
+  roll(count) {
+    const game = this.current
+    const before = game.index
+    const result = game.roll(count)
+    const handoff = game.index !== before && this.players.length === 2 && !this.finished
+    if (handoff) this.active = 1 - this.active
+    return {...result, handoff}
+  }
+}

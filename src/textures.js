@@ -107,12 +107,13 @@ export function glow() {
 }
 
 // Shiny molded resin with two interleaved swirls and three recessed finger holes.
-export function resin() {
+export function resin(tint) {
   const material = new T.MeshPhongMaterial({color:0xffffff, shininess:65, specular:0xdbcfff})
   material.onBeforeCompile = shader => {
     shader.vertexShader = 'varying vec3 localN;\n' + shader.vertexShader.replace(
       '#include <begin_vertex>', '#include <begin_vertex>\nlocalN = normal;')
-    shader.fragmentShader = 'varying vec3 localN;\n' + shader.fragmentShader.replace(
+    shader.uniforms.aqua = tint
+    shader.fragmentShader = 'uniform float aqua; varying vec3 localN;\n' + shader.fragmentShader.replace(
       '#include <color_fragment>', `
         vec3 p = normalize(localN);
         float t = 4.0*p.x+1.8*p.z+sin(5.0*p.y-2.0*p.z)+0.28*sin(12.0*p.x+7.0*p.z);
@@ -121,6 +122,7 @@ export function resin() {
         vec3 paint = mix(vec3(0.018,0.003,0.16),vec3(0.29,0.026,0.84),band);
         paint += vec3(0.105,0.1,0.23)*smoothstep(0.20,0.38,sin(t*4.0)*0.42);
         paint += smoothstep(0.89,1.,grain)*vec3(0.07,0.05,0.18);
+        paint = mix(paint,vec3(paint.g*.36,paint.r*1.85,paint.b*.85),aqua);
         float d = min(length(p - normalize(vec3(-.29,1.,-.31))),
                       length(p - normalize(vec3(.19,1.,-.42))));
         d = min(d,length(p - normalize(vec3(.13,1.,.18)))*.86);

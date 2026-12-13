@@ -24,7 +24,7 @@ try {
 const number = n => String(n+1).padStart(2,'0')
 let view,run,phase
 let lastTime,accumulator,until=0,shownAir
-let ambient = 0, lastDraw = 0
+let ambient = 0, lastDraw = 0, nextPop = 0
 
 function remember() {
   try { localStorage.setItem(storage,JSON.stringify({index,solved:[...solved]})) } catch {}
@@ -57,6 +57,7 @@ function ready() {
 function load(i) {
   index=i
   run=new Tank(puzzles[i])
+  nextPop=0
   phase='ready'
   $('number').textContent='Puzzle ' + number(i) + ' / ' + number(puzzles.length-1)
   $('title').textContent=run.puzzle.name
@@ -84,6 +85,7 @@ function start() {
 }
 
 function stop() {
+  audio.stop()
   $('notice').hidden=$('pause').hidden=true
   $('setup').hidden=false
 }
@@ -203,6 +205,18 @@ function play(dt) {
     until=run.elapsed+.7
     $('notice').hidden=false
   }
+  // Surface tension makes the bubble ripple when it hits the glass.
+  let speed=0
+  for (const b of run.bubbles) {
+    speed=Math.max(speed,Math.hypot(b.vx,b.vz))
+    if (b.ripple>.3 && run.elapsed>=nextPop && !run.events.length) {
+      const pitch=450/Math.sqrt(b.air)
+      audio.note(pitch,.145,.10*b.ripple,0,pitch*2.4)
+      nextPop=run.elapsed+.32
+    }
+  }
+  if (run.events.length) nextPop=run.elapsed+.45
+  audio.surface(160+speed*53,Math.min(.085,.01*speed))
   run.events.length=0
   if (run.elapsed>until) $('notice').hidden=true
   if (run.state!=='playing') finish()
