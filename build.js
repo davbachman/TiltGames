@@ -1,5 +1,6 @@
 import {build, context} from 'esbuild'
-import {copyFileSync, mkdirSync} from 'node:fs'
+import {copyFileSync, cpSync, mkdirSync, readdirSync, writeFileSync} from 'node:fs'
+import {renderPage} from './pages.js'
 
 mkdirSync('assets', {recursive:true})
 const fonts = {
@@ -19,4 +20,15 @@ if (process.argv.includes('--serve')) {
   await server.watch()
   await server.serve({host:'0.0.0.0',port:3000,servedir:'.'})
   console.log('Serving TiltGames on port 3000')
-} else await build(options)
+} else {
+  await build(options)
+  mkdirSync('_site', {recursive:true})
+  for (const name of readdirSync('.')) {
+    if (name.endsWith('.html')) {
+      writeFileSync('_site/' + name,renderPage(name,process.env.GITHUB_SHA))
+    } else if (['assets','art','LICENSE','THIRD-PARTY.txt'].includes(name) || /\.(css|svg)$/.test(name)) {
+      // Keep standalone CSS available to older, cached copies of the HTML.
+      cpSync(name,'_site/' + name,{recursive:true})
+    }
+  }
+}

@@ -61,7 +61,7 @@ The score sheet and help panel pause the game. To start over, open **Score → N
 
 Use a current Node.js release. Run `npm ci`, then `npm start` for a local development server on port 3000. Run `npm test` for controls, camera, driving, physics and scoring checks. Motion access on a phone requires HTTPS.
 
-The Pages workflow runs on pushes to `main`. It tests the code and runs `npm run build` to generate `assets/` before publishing the static site. All runtime assets are local to the site.
+The Pages workflow runs on pushes to `main`. It tests the code and runs `npm run build` to generate `assets/` and the publishable site in `_site/`. The build embeds the shared and game-specific CSS in each HTML page so the layout works even if stylesheet requests fail. All runtime assets are local to the site.
 
 The menu and games have separate entry points. All four games use Three.js with an off-axis camera so the playing surface stays aligned with the screen while tilting reveals the sides of the 3D objects. TiltDrive uses a fixed 120 Hz simulation with continuous steering, a small dead zone and a shared centerline for scenery, traffic and collisions.
 
